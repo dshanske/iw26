@@ -25,7 +25,7 @@
 
 	<div class="content">
 <?php
-if ( ! has_content() && has_excerpt() ) {
+if ( ! iw26_has_content() && has_excerpt() ) {
 	the_excerpt();
 } else {
 	/* translators: %s: Name of current post */

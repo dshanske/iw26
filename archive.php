@@ -25,7 +25,7 @@ get_header(); ?>
 
 			<header class="page-header">
 			<?php
-					the_archive_thumbnail();
+					iw26_the_archive_thumbnail();
 					the_archive_title( '<h1 class="page-title p-name">', '</h1>' );
 					the_archive_description( '<div class="taxonomy-description p-summary">', '</div>' );
 					printf( '<a class="u-url" href="%1$s"></a>', get_self_link() );
