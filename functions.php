@@ -58,6 +58,9 @@ if ( ! function_exists( 'iw26_setup' ) ) :
 
 		add_theme_support( 'microformats2' );
 
+		// The theme places post locations and venue links itself (Simple Location).
+		add_theme_support( 'simple-location' );
+
 		/*
 		 * Let WordPress manage the document title.
 		 * By adding theme support, we declare that this theme does not use a
