@@ -33,7 +33,7 @@ Every helper function needs a PHPUnit test in `tests/test-*.php`. Tests for know
 **PHP layout.** `functions.php` handles theme setup, enqueues, and widgets, and requires the files in `inc/`:
 - `template-functions.php`: filters on WordPress output. This is where most microformats work lives: body/post classes, wrapping `the_content` in `div.entry-content.e-content`, wrapping `the_excerpt` in `p-summary`, avatar data, adjacent-post and pagination markup, and SVG icon helpers.
 - `template-tags.php`: template tags called from templates, such as `iw26_post_thumbnail()` and entry meta.
-- `plugin-support.php`: removes the automatic `the_content` additions from Syndication Links and Simple Location so the theme can place that output itself.
+- `plugin-support.php`: helpers for each supported plugin (h-cards, comments, locations and venues, syndication links, post kinds, week archives). Plugins that offer it are told the theme places their output itself through `add_theme_support()` in `iw26_setup()` (`simple-location`, `syndication-links`).
 - `customizer.php`; `class-iw26-comment-walker.php`.
 
 **h-cards.** `iw26_get_author_hcard()` / `iw26_the_author_hcard()` (`inc/plugin-support.php`) render the IndieWeb plugin's `\Indieweb\Hcard\User::hcard()`, falling back to `template-parts/biography.php`. `iw26_get_representative_author_id()` picks the front page's author. Some posts have `post_author` 0 (Micropub), which core's `is_multi_author()` counts as an author.

@@ -1640,6 +1640,9 @@ blockquote::after,
 /*--------------------------------------------------------------
 # Archives
 --------------------------------------------------------------*/
+header {
+  /* Post Kinds' icon: a sized box around a block SVG, which an inline span would break onto its own line. */
+}
 header .page-title {
   margin-bottom: 0.5em;
 }
@@ -1653,11 +1656,38 @@ header .page-title svg {
   top: -0.0625em;
   vertical-align: middle;
   margin-right: 5px;
+}
+header .page-title .svg-icon {
+  display: inline-block;
   width: 2em;
+  height: 2em;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+header .page-title .svg-icon span {
+  display: block;
+}
+header .page-title .svg-icon svg {
+  top: 0;
+  width: 100%;
+  height: 100%;
 }
 
+/* The front page's recent posts: each line lines up whether or not it has a kind icon. */
 .front-page-list {
   list-style: none;
+  margin-left: 0;
+}
+.front-page-list li {
+  padding-left: 1.75rem;
+}
+.front-page-list .svg-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-left: -1.75rem;
+  margin-right: 0.5rem;
+  color: var(--main-text-color);
+  mix-blend-mode: normal;
 }
 
 /*--------------------------------------------------------------
@@ -2428,14 +2458,6 @@ body.search-no-results .page-header {
   font-weight: 400;
 }
 
-.site-footer .site-title::after {
-  content: "/";
-  display: inline-block;
-  font-family: var(--font-family-title);
-  opacity: 0.7;
-  padding: 0 0.307692308em 0 0.538461538em;
-}
-
 .site-footer span[role=separator] {
   font-family: Montserrat, sans-serif;
   opacity: 0.7;
@@ -2759,6 +2781,26 @@ p > video {
 
 .relme li a .svg-github {
   color: var(--main-text-color);
+}
+
+/* Simple Location: a venue's links, in the entry footer. */
+.entry-footer .sloc-venue-links {
+  display: inline;
+  list-style: none;
+  margin: 0;
+}
+.entry-footer .sloc-venue-links li {
+  display: inline;
+}
+.entry-footer .sloc-venue-links li + li::before {
+  content: ", ";
+}
+
+/* Post Kinds: icons in post meta are sized like the theme's own meta icons. */
+.entry-footer .entry-kind .svg-icon {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.5em;
 }
 
 /*--------------------------------------------------------------
@@ -3639,6 +3681,8 @@ p > video {
   .full-size-link,
   body:not(.search-results).group-blog .byline,
   body:not(.search-results) .entry-kind,
+  body:not(.search-results) .venue-links,
+  body:not(.search-results) .venue-type,
   body:not(.search-results) .cat-links,
   body:not(.search-results) .series-links,
   body:not(.search-results) .tags-links,

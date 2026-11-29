@@ -13,27 +13,18 @@ get_header(); ?>
 		iw26_the_author_hcard( iw26_get_representative_author_id(), array( 'me' => true ) );
 		?>
 		<hr />
+		<?php if ( have_posts() ) : ?>
+		<h2 class="front-page-list-title"><?php esc_html_e( 'Recent Posts', 'iw26' ); ?></h2>
 		<ul class="front-page-list">
-		<?php
-		if ( have_posts() && ! is_singular() ) {
-			?>
-			<h2><?php _e( 'Recent Posts', 'iw26' ); ?></h2> 
 			<?php
-			// Start the loop.
 			while ( have_posts() ) {
 				the_post();
-				/*
-				 * If installed, include the Post-Kind-specific template for the content.
-				 * If you want to override this in a child theme, then include a file
-				 * called content-___.php (where ___ is the Post Kind name) and that will be used instead.
-				 */
+				// Child themes can add template-parts/content-summary-<kind slug or post format>.php.
 				get_template_part( 'template-parts/content-summary', iw26_get_content_template_name() );
-				// End the loop.
-				// End of the loop.
 			}
-		}
-		?>
+			?>
 		</ul>
+		<?php endif; ?>
 		<?php
 			// Previous/next page navigation.
 			the_posts_navigation(
