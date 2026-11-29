@@ -15,7 +15,7 @@ get_header(); ?>
 					$term = get_queried_object();
 					the_archive_title( '<h1 class="page-title p-name">' . Kind_Taxonomy::get_icon( $term->slug ), '</h1>' );
 					the_archive_description( '<div class="taxonomy-description p-summary">', '</div>' );
-					printf( '<a class="u-url" href="%1$s"></a>', get_self_link() );
+					iw26_the_archive_feed_url();
 
 			?>
 			</header><!-- .page-header -->
