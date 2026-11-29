@@ -15,7 +15,7 @@
 		<?php endif; ?>
 
 		<?php
-		if ( class_exists( 'Kind_Taxonomy' ) && 'article' === get_post_kind_slug() ) {
+		if ( iw26_post_has_title() ) {
 			the_title( sprintf( '<h2 class="entry-title p-name"><a href="%s" rel="bookmark">', esc_url( get_permalink() ) ), '</a></h2>' );
 		}
 		?>
