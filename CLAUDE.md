@@ -26,13 +26,15 @@ Every helper function needs a PHPUnit test in `tests/test-*.php`. Tests for know
 
 ## Architecture
 
-**Styles.** The front end loads `css/default.min.css`, compiled from `sass/` (partials grouped into `content/`, `media/`, `navigation/`, `queries/`), plus a hand-maintained `css/blocks.css`. The root `style.css` holds only the theme header and is not enqueued. After any SCSS change, rebuild both compiled outputs and commit them.
+**Styles.** The front end loads `css/default.min.css`, compiled from `sass/` (partials grouped into `content/`, `media/`, `navigation/`, `queries/`). There are no block editor styles or features: ClassicPress has no block editor. The root `style.css` holds only the theme header and is not enqueued. After any SCSS change, rebuild both compiled outputs and commit them.
+
+**Versions.** Headers declare `Requires CP: 2.7`, `Requires at least: 6.2` (ClassicPress reports WordPress 6.2.x, so never raise it) and `Requires PHP: 7.4`. `iw26_add_html5_support()` registers HTML5 only on WordPress 6.3+; ClassicPress always uses HTML5 and warns if a theme declares it.
 
 **PHP layout.** `functions.php` handles theme setup, enqueues, and widgets, and requires the files in `inc/`:
 - `template-functions.php`: filters on WordPress output. This is where most microformats work lives: body/post classes, wrapping `the_content` in `div.entry-content.e-content`, wrapping `the_excerpt` in `p-summary`, avatar data, adjacent-post and pagination markup, and SVG icon helpers.
 - `template-tags.php`: template tags called from templates, such as `iw26_post_thumbnail()` and entry meta.
 - `plugin-support.php`: removes the automatic `the_content` additions from Syndication Links and Simple Location so the theme can place that output itself.
-- `customizer.php`, `block-patterns.php`, `back-compat.php`.
+- `customizer.php`; `class-iw26-comment-walker.php`.
 
 **h-cards.** `iw26_get_author_hcard()` / `iw26_the_author_hcard()` (`inc/plugin-support.php`) render the IndieWeb plugin's `\Indieweb\Hcard\User::hcard()`, falling back to `template-parts/biography.php`. `iw26_get_representative_author_id()` picks the front page's author. Some posts have `post_author` 0 (Micropub), which core's `is_multi_author()` counts as an author.
 
