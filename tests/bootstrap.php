@@ -80,6 +80,7 @@ function iw26_tests_load_plugins() {
 		'simple-location/simple-location.php',
 		'syndication-links/syndication-links.php',
 		'indieweb-post-kinds/indieweb-post-kinds.php',
+		'tempus-fugit/tempus-fugit.php',
 	);
 	foreach ( $plugins as $plugin ) {
 		$file = rtrim( $dir, '/' ) . '/' . $plugin;
