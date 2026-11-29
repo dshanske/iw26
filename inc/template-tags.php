@@ -54,23 +54,15 @@ if ( ! function_exists( 'iw26_entry_meta' ) ) :
 			iw26_entry_taxonomies();
 		}
 
-		if ( class_exists( 'Simple_Location_Plugin' ) ) {
-			echo get_post_location();
-			if ( 'venue' === get_post_type() ) {
-				$url = get_post_meta( get_the_ID(), 'venue_url', true );
-				if ( $url ) {
-					echo '<br /><span class="venue_url">';
-					printf( __( 'Also at: <a href="%s">%s</a>', 'simple-location' ), $url, wp_parse_url( $url, PHP_URL_HOST ) );
-					echo '</span>';
-				}
-				$types = Post_Venue::get_venue_type();
-				if ( $types ) {
-					echo '<br /><span class="venue_type">';
-					foreach( $types as $type ) {
-						printf( '<a href="%1$s">%2$s</a>', get_term_link( $type ), get_term( $type, 'venue_type' )->name );
-					}
-					echo '</span>';
-				}
+		echo iw26_get_post_location(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by Simple Location.
+		if ( 'venue' === get_post_type() ) {
+			$venue_links = iw26_get_venue_links();
+			if ( $venue_links ) {
+				echo '<span class="venue-links">' . $venue_links . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by Simple Location.
+			}
+			$venue_types = iw26_get_venue_types();
+			if ( $venue_types ) {
+				echo '<span class="venue-type">' . $venue_types . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in iw26_get_venue_types().
 			}
 		}
 
@@ -90,33 +82,43 @@ if ( ! function_exists( 'iw26_entry_meta' ) ) :
 	}
 endif;
 
+/**
+ * Displays a venue's parent venues, its check-ins and its photos.
+ *
+ * @return void
+ */
 function iw26_related_venues() {
+	if ( ! class_exists( 'Post_Venue' ) ) {
+		return;
+	}
 	$parents = Post_Venue::get_venue_ancestors();
 	if ( ! empty( $parents ) ) {
-		$parents = array_reverse( $parents );
 		$return = array();
-		foreach ( $parents as $ancestor ) {
-			$return[] = sprintf( '<a href="%1$s" rel="up">%2$s</a>', esc_url( get_permalink( $ancestor ) ), get_the_title( $ancestor ) );
+		foreach ( array_reverse( $parents ) as $ancestor ) {
+			$return[] = sprintf( '<a href="%1$s" rel="up">%2$s</a>', esc_url( get_permalink( $ancestor ) ), esc_html( get_the_title( $ancestor ) ) );
 		}
-		echo '<ul class="breadcrumbs"><li>' . implode( '</li><li>' . iw26_get_icon( 'next' ) . ' ', $return ) . '</li></ul>';
+		echo '<ul class="breadcrumbs"><li>' . implode( '</li><li>' . iw26_get_icon( 'next' ) . ' ', $return ) . '</li></ul>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
 	}
+
 	$checkins = Post_Venue::get_venue_posts();
-	if ( empty ( $checkins ) ) {
-		return '';
+	if ( ! empty( $checkins ) ) {
+		printf( '<h3>%1$s</h3>', esc_html__( 'Check-ins at this venue', 'iw26' ) );
+		echo '<ul class="h-feed venue-checkins">';
+		foreach ( $checkins as $checkin ) {
+			printf(
+				'<li class="h-entry"><a class="u-url" href="%1$s"><time class="dt-published" datetime="%2$s">%3$s</time></a></li>',
+				esc_url( get_permalink( $checkin ) ),
+				esc_attr( get_the_date( DATE_W3C, $checkin ) ),
+				esc_html( get_the_date( '', $checkin ) )
+			);
+		}
+		echo '</ul>';
 	}
-	printf( '<h3>%1$s</h3>', __( 'Checkins at this Venue', 'simple-location' ) );
-	echo '<ul class="h-feed">';
-	foreach( $checkins as $checkin ) {
-		printf( '<li class="h-entry"><a class="u-url" href="%1$s">%2$s</a></li>', get_permalink( $checkin ), get_the_date( '', $checkin ) );
-	}
-	echo '</ul>';
 
-
-	$gallery = Post_Venue::get_venue_gallery( );
-
+	$gallery = Post_Venue::get_venue_gallery();
 	if ( ! empty( $gallery ) ) {
-		printf( '<h3>%1$s</h3>', __( 'Images from this Venue', 'simple-location' ) );
-		echo $gallery;
+		printf( '<h3>%1$s</h3>', esc_html__( 'Photos from this venue', 'iw26' ) );
+		echo $gallery; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Gallery markup from Simple Location.
 	}
 }
 

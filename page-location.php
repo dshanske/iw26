@@ -12,21 +12,20 @@ get_header(); ?>
 <div id="primary" class="content-area">
 	<main id="main" class="site-main" role="main">
 	<header class="entry-header">
-		<h1 class="p-name"><?php _e( 'Locations', 'simple-location' ); ?> </h1>
+		<h1 class="p-name"><?php esc_html_e( 'Locations', 'iw26' ); ?></h1>
 	</header><!-- .entry-header -->
 			<div class="content">
 		<?php 
-		if ( class_exists( 'Location_Taxonomy' ) ) {
-			if ( method_exists( 'list_locations', 'Location_Taxonomy' ) ) {
-				Location_Taxonomy::list_locations();
-			} else {
-				wp_list_categories( 
-					array(
-						'taxonomy' => 'location',
-						'title_li' => null,
-					)
-				);
-			}
+		if ( taxonomy_exists( 'location' ) ) {
+			echo '<ul class="location-list">';
+			wp_list_categories(
+				array(
+					'taxonomy' => 'location',
+					'title_li' => '',
+					'orderby'  => 'name',
+				)
+			);
+			echo '</ul>';
 		}
 			// Start the loop.
 		while ( have_posts() ) :

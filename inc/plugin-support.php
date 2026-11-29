@@ -10,12 +10,6 @@ function iw26_plugin_support() {
 	if ( class_exists( 'Syn_Meta' ) && has_filter( 'the_content', array( 'Syn_Config', 'the_content' ) ) ) {
 		remove_filter( 'the_content', array( 'Syn_Config', 'the_content' ), 30 );
 	}
-	/*
-	 * Adds support for Simple Location
-	 */
-	if ( class_exists( 'Simple_Location_Plugin' ) && has_filter( 'the_content', array( 'Geo_Data', 'location_content' ) ) ) {
-		remove_filter( 'the_content', array( 'Geo_Data', 'location_content' ), 12 );
-	}
 
 }
 
@@ -128,4 +122,85 @@ function iw26_get_author_hcard( $user_id, $args = array() ) {
  */
 function iw26_the_author_hcard( $user_id, $args = array() ) {
 	echo iw26_get_author_hcard( $user_id, $args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the plugin's template or biography.php.
+}
+
+/**
+ * Returns the location of a post, as Simple Location marks it up.
+ *
+ * On a venue the location is the venue's own address, so it is marked as the
+ * h-card's p-adr rather than p-location.
+ *
+ * @param int|WP_Post|null $post Optional. Post ID or object. Defaults to the current post.
+ * @return string Location HTML, escaped by the plugin, or an empty string.
+ */
+function iw26_get_post_location( $post = null ) {
+	if ( ! function_exists( 'get_post_location' ) ) {
+		return '';
+	}
+	$post     = get_post( $post );
+	$location = $post ? (string) get_post_location( $post ) : '';
+	if ( $location && 'venue' === get_post_type( $post ) ) {
+		$location = preg_replace( '/(<[a-z]+ class="[^"]*)\bp-location\b/', '$1p-adr', $location, 1 );
+	}
+	return $location;
+}
+
+/**
+ * Returns a venue's links (its website, then its pages elsewhere), each a u-url of the venue.
+ *
+ * @param int|null $venue_id Optional. Venue ID. Defaults to the current post.
+ * @return string HTML list, or an empty string.
+ */
+function iw26_get_venue_links( $venue_id = null ) {
+	$venue_id = $venue_id ? (int) $venue_id : get_the_ID();
+	if ( ! $venue_id || 'venue' !== get_post_type( $venue_id ) || ! is_callable( array( 'Post_Venue', 'venue_links_html' ) ) ) {
+		return '';
+	}
+	return (string) Post_Venue::venue_links_html( $venue_id );
+}
+
+/**
+ * Returns links to a venue's venue types.
+ *
+ * @param int|null $venue_id Optional. Venue ID. Defaults to the current post.
+ * @return string HTML, or an empty string.
+ */
+function iw26_get_venue_types( $venue_id = null ) {
+	$venue_id = $venue_id ? (int) $venue_id : get_the_ID();
+	if ( ! is_callable( array( 'Post_Venue', 'get_venue_type' ) ) ) {
+		return '';
+	}
+	$types = Post_Venue::get_venue_type( $venue_id );
+	if ( ! is_array( $types ) ) {
+		return '';
+	}
+	$links = array();
+	foreach ( $types as $type ) {
+		$term = get_term( $type, 'venue_type' );
+		if ( $term instanceof WP_Term ) {
+			$links[] = sprintf( '<a class="p-category" href="%1$s">%2$s</a>', esc_url( get_term_link( $term ) ), esc_html( $term->name ) );
+		}
+	}
+	return implode( ', ', $links );
+}
+
+/**
+ * Returns the URL of the map view of the current archive (Simple Location's map endpoint).
+ *
+ * @return string URL, or an empty string when there is no map view.
+ */
+function iw26_get_archive_map_url() {
+	if ( ! class_exists( 'Simple_Location_Plugin' ) || ! is_archive() ) {
+		return '';
+	}
+	$self = get_self_link();
+	if ( ! get_option( 'permalink_structure' ) ) {
+		return add_query_arg( 'map', 1, $self );
+	}
+	if ( is_tax( 'location' ) ) {
+		// Location archives have their own rule: /map/location/<term>/.
+		$home = trailingslashit( home_url() );
+		return str_replace( $home, $home . 'map/', trailingslashit( $self ) );
+	}
+	return trailingslashit( $self ) . 'map/';
 }
