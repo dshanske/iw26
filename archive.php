@@ -31,16 +31,11 @@ get_header(); ?>
 					printf( '<a class="u-url" href="%1$s"></a>', get_self_link() );
 
 			?>
-			<?php 
-			if ( class_exists( 'Simple_Location_Plugin' ) ) {
-				$self = get_self_link();
-				if ( is_tax( 'location' ) ) {
-					$self = str_replace( trailingslashit( home_url() ), trailingslashit( home_url() ) . 'map/', $self );
-				} else {
-					$self = trailingslashit( $self ) . 'map';
-				}
-				printf( '<a href="%1$s">Map</a>', $self );
-			} 
+			<?php
+			$iw26_map_url = iw26_get_archive_map_url();
+			if ( $iw26_map_url ) {
+				printf( '<a class="archive-map-link" href="%1$s">%2$s</a>', esc_url( $iw26_map_url ), esc_html__( 'Map', 'iw26' ) );
+			}
 			?>
 
 			</header><!-- .page-header -->

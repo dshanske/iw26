@@ -14,9 +14,10 @@
 		<?php the_title( '<span class="p-name">', '</span>' ); ?>
 		<?php
 			if ( class_exists( 'Location_Taxonomy' ) ) {
-				$term = Location_Taxonomy::get_location_taxonomy( get_post() );
-				if ( $term ) {
-					printf( ' - %1$s', Location_Taxonomy::display_name( $term, false ) );
+				$iw26_term = Location_Taxonomy::get_location_taxonomy( get_post() );
+				if ( $iw26_term ) {
+					// display_name() escapes the term names; a flag emoji may precede them.
+					printf( ' - %1$s', Location_Taxonomy::display_name( $iw26_term, array( 'links' => false ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 				}
 			}
 		?> 
@@ -35,9 +36,7 @@
 		the_content();
 	}
 
-	if ( class_exists( 'Simple_Location_Plugin' ) ) {
-		iw26_related_venues();
-	}
+	iw26_related_venues();
 
 	?>
 	</div><!-- .content -->
