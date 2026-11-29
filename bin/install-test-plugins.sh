@@ -11,7 +11,7 @@ set -e
 
 TMPDIR=${TMPDIR-/tmp}
 TARGET=${1-${IW26_TEST_PLUGINS_DIR-$TMPDIR/iw26-test-plugins}}
-PLUGINS="indieweb webmention simple-location syndication-links indieweb-post-kinds"
+PLUGINS="indieweb webmention simple-location syndication-links indieweb-post-kinds tempus-fugit"
 
 mkdir -p "$TARGET"
 for slug in $PLUGINS; do
