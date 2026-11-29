@@ -186,7 +186,7 @@ function iw26_get_archive_map_url() {
 	if ( ! class_exists( 'Simple_Location_Plugin' ) || ! is_archive() ) {
 		return '';
 	}
-	$self = get_self_link();
+	$self = iw26_get_archive_url();
 	if ( ! get_option( 'permalink_structure' ) ) {
 		return add_query_arg( 'map', 1, $self );
 	}

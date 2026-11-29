@@ -16,7 +16,7 @@ get_header(); ?>
 			<?php
 					the_archive_title( '<h1 class="page-title p-name">', '</h1>' );
 					the_archive_description( '<div class="taxonomy-description p-summary">', '</div>' );
-					printf( '<a class="u-url" href="%1$s"></a>', esc_url( get_self_link() ) );
+					iw26_the_archive_feed_url();
 
 			?>
 			</header><!-- .page-header -->
