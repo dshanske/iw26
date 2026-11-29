@@ -1,0 +1,35 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+IW26 is a classic (non-block) WordPress theme: an IndieWeb fork of Twenty Sixteen. Its purpose is to emit Microformats 2 markup (h-entry, h-card, e-content, p-summary, etc.) and integrate with the IndieWeb plugin ecosystem: Post Kinds, Simple Location, Syndication Links, Semantic Linkbacks. It is also tested on ClassicPress. The theme is deployed live from this checkout (`wp-content/themes/iw26` on a dev site), and there is no test suite.
+
+## Commands
+
+All tooling is Composer/PHP; there is no npm. Run `composer install` first (`vendor/` is gitignored).
+
+- Build CSS: `composer build` compiles `sass/default.scss` with scssphp (`bin/build-css.php`) into `css/default.css` (expanded, with source map) and `css/default.min.css`. `composer build:dev` writes only the expanded file. Commit the compiled CSS with any SCSS change.
+- PHP lint (WPCS 3 + PHPCompatibilityWP via `phpcs.xml`): `composer lint`, or `vendor/bin/phpcs path/to/file.php` for one file. `composer lint:fix` runs phpcbf.
+- Translations: `composer makepot` (needs WP-CLI) regenerates `languages/iw26.pot`.
+
+`readme.txt` and `readme.md` are maintained separately; keep them in sync by hand.
+
+## Architecture
+
+**Styles.** The front end loads `css/default.min.css`, compiled from `sass/` (partials grouped into `content/`, `media/`, `navigation/`, `queries/`), plus a hand-maintained `css/blocks.css`. The root `style.css` holds only the theme header and is not enqueued. After any SCSS change, rebuild both compiled outputs and commit them.
+
+**PHP layout.** `functions.php` handles theme setup, enqueues, and widgets, and requires the files in `inc/`:
+- `template-functions.php`: filters on WordPress output. This is where most microformats work lives: body/post classes, wrapping `the_content` in `div.entry-content.e-content`, wrapping `the_excerpt` in `p-summary`, avatar data, adjacent-post and pagination markup, and SVG icon helpers.
+- `template-tags.php`: template tags called from templates, such as `iw26_post_thumbnail()` and entry meta.
+- `plugin-support.php`: removes the automatic `the_content` additions from Syndication Links and Simple Location so the theme can place that output itself.
+- `customizer.php`, `block-patterns.php`, `back-compat.php`.
+
+**Templates are kind-driven.** List templates (`index.php`, `archive.php`, `author.php`, `front-page.php`) call `get_template_part( 'template-parts/content', get_post_kind() )` when Post Kinds is active. They fall back to post formats, or to plain `content` when it isn't. Custom templates exist for the kind-photo taxonomy (`kind-photos.php`, `taxonomy-kind-photo.php`), Simple Location venues (`single-venue.php`, `template-parts/content-venue.php`, `page-location.php`), and `hcard.php`. Always guard plugin calls with `class_exists` / `function_exists`, because each plugin is optional.
+
+**`the_content` filter priority is load-bearing.** `iw26_the_content` runs at priority 1 so that plugin additions such as Post Kinds response context, maps, and syndication links end up *outside* `e-content`. The `\n\n` padding around the content exists so that `wpautop` (priority 10) still produces the first `<p>`. Recent commits iterated on exactly this, so check rendered output whenever you change priorities here.
+
+**Icons.** Inline SVGs are read from `svg/<name>.svg` via `iw26_get_icon( $name )` (Genericons Neue).
+
+**Naming.** New functions use the `iw26_` prefix and the `iw26` text domain. Some inherited Twenty Sixteen names and docblocks (`@since Twenty Sixteen`) remain.
