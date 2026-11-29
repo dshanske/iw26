@@ -4,10 +4,10 @@
  *
  * Contains the closing of the #content div and all content after
  *
- * @package WordPress
- * @subpackage Twenty_Sixteen
- * @since Twenty Sixteen 1.0
+ * @package IW26
+ * @since 1.0.0
  */
+
 ?>
 
 		</div><!-- .site-content -->
@@ -31,7 +31,7 @@
 					/**
 					 * Fires before the iw26 footer text for footer customization.
 					 *
-					 * @since Twenty Sixteen 1.0
+					 * @since 1.0.0
 					 */
 					do_action( 'iw26_credits' );
 				?>

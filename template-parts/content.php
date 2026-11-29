@@ -2,16 +2,16 @@
 /**
  * The template part for displaying content
  *
- * @package WordPress
- * @subpackage Twenty_Sixteen
- * @since Twenty Sixteen 1.0
+ * @package IW26
+ * @since 1.0.0
  */
+
 ?>
 
 <article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
 	<header class="entry-header">
 		<?php if ( is_sticky() && is_home() && ! is_paged() ) : ?>
-			<span class="sticky-post"><?php _e( 'Featured', 'iw26' ); ?></span>
+			<span class="sticky-post"><?php esc_html_e( 'Featured', 'iw26' ); ?></span>
 		<?php endif; ?>
 
 		<?php
@@ -28,11 +28,11 @@
 if ( ! iw26_has_content() && has_excerpt() ) {
 	the_excerpt();
 } else {
-	/* translators: %s: Name of current post */
 	the_content(
 		sprintf(
+			/* translators: %s: Name of current post */
 			__( 'Continue reading<span class="screen-reader-text"> "%s"</span>', 'iw26' ),
-			get_the_title()
+			esc_html( get_the_title() )
 		)
 	);
 }
@@ -55,7 +55,7 @@ if ( ! iw26_has_content() && has_excerpt() ) {
 			?>
 		<?php
 			edit_post_link(
-				iw26_get_icon( 'edit' ) . 
+				iw26_get_icon( 'edit' ) .
 				sprintf(
 					/* translators: %s: Name of current post */
 					__( 'Edit<span class="screen-reader-text"> "%s"</span>', 'iw26' ),

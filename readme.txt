@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Version: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
-Tags: blog, indieweb, microformats, one-column, two-columns, right-sidebar, accessibility-ready, custom-background, custom-colors, custom-header, custom-logo, custom-menu, editor-style, featured-images, flexible-header, rtl-language-support, sticky-post, threaded-comments, translation-ready
+Tags: blog, indieweb, microformats, one-column, two-columns, right-sidebar, accessibility-ready, custom-header, custom-logo, custom-menu, editor-style, featured-images, flexible-header, rtl-language-support, sticky-post, threaded-comments, translation-ready
 
 An IndieWeb fork of Twenty Sixteen for ClassicPress and WordPress, with Microformats 2 markup and support for the main IndieWeb plugins.
 

@@ -83,11 +83,11 @@ class Test_IW26_Template_Tags extends WP_UnitTestCase {
 	public function test_archive_title_date_archives() {
 		self::factory()->post->create( array( 'post_date' => '2020-05-04 10:00:00' ) );
 		$this->go_to( get_day_link( 2020, 5, 4 ) );
-		$this->assertSame( iw26_get_icon( 'day' ) . 'T', iw26_archive_title( 'T', 'T', '' ) );
+		$this->assertSame( iw26_get_icon( 'day' ) . 'T', iw26_archive_title( 'T' ) );
 		$this->go_to( get_month_link( 2020, 5 ) );
-		$this->assertSame( iw26_get_icon( 'month' ) . 'T', iw26_archive_title( 'T', 'T', '' ) );
+		$this->assertSame( iw26_get_icon( 'month' ) . 'T', iw26_archive_title( 'T' ) );
 		$this->go_to( get_year_link( 2020 ) );
-		$this->assertSame( iw26_get_icon( 'time' ) . 'T', iw26_archive_title( 'T', 'T', '' ) );
+		$this->assertSame( iw26_get_icon( 'time' ) . 'T', iw26_archive_title( 'T' ) );
 	}
 
 	/**
@@ -102,11 +102,11 @@ class Test_IW26_Template_Tags extends WP_UnitTestCase {
 		wp_set_post_categories( $post_id, array( $cat->term_id ) );
 
 		$this->go_to( get_tag_link( $tag ) );
-		$this->assertSame( iw26_get_icon( 'tag' ) . 'T', iw26_archive_title( 'T', 'T', '' ) );
+		$this->assertSame( iw26_get_icon( 'tag' ) . 'T', iw26_archive_title( 'T' ) );
 		$this->go_to( get_category_link( $cat ) );
-		$this->assertSame( iw26_get_icon( 'category' ) . 'T', iw26_archive_title( 'T', 'T', '' ) );
+		$this->assertSame( iw26_get_icon( 'category' ) . 'T', iw26_archive_title( 'T' ) );
 		$this->go_to( get_author_posts_url( $user_id ) );
-		$this->assertSame( iw26_get_icon( 'user' ) . 'T', iw26_archive_title( 'T', 'T', '' ) );
+		$this->assertSame( iw26_get_icon( 'user' ) . 'T', iw26_archive_title( 'T' ) );
 	}
 
 	/**
@@ -114,7 +114,7 @@ class Test_IW26_Template_Tags extends WP_UnitTestCase {
 	 */
 	public function test_archive_title_kind_photos() {
 		set_query_var( 'kind_photos', '1' );
-		$this->assertSame( iw26_get_icon( 'image' ) . 'T', iw26_archive_title( 'T', 'T', '' ) );
+		$this->assertSame( iw26_get_icon( 'image' ) . 'T', iw26_archive_title( 'T' ) );
 		set_query_var( 'kind_photos', '' );
 	}
 
@@ -124,7 +124,7 @@ class Test_IW26_Template_Tags extends WP_UnitTestCase {
 	public function test_archive_title_other() {
 		self::factory()->post->create();
 		$this->go_to( home_url( '/' ) );
-		$this->assertSame( 'T', iw26_archive_title( 'T', 'T', '' ) );
+		$this->assertSame( 'T', iw26_archive_title( 'T' ) );
 	}
 
 	/**
@@ -188,7 +188,7 @@ class Test_IW26_Template_Tags extends WP_UnitTestCase {
 		self::factory()->post->create( array( 'post_date' => '2020-05-04 10:00:00' ) );
 		$this->go_to( home_url( '/?year=2020&w=19' ) );
 		$this->assertTrue( iw26_is_week_archive() );
-		$this->assertStringStartsWith( iw26_get_icon( 'week' ), iw26_archive_title( 'T', 'T', '' ) );
+		$this->assertStringStartsWith( iw26_get_icon( 'week' ), iw26_archive_title( 'T' ) );
 		$this->assertSame( 'M d', iw26_date_format() );
 	}
 }

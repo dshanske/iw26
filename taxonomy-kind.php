@@ -1,6 +1,8 @@
 <?php
 /**
  * The template for displaying kind archive pages
+ *
+ * @package IW26
  */
 
 get_header(); ?>
@@ -12,10 +14,10 @@ get_header(); ?>
 
 			<header class="page-header">
 			<?php
-					$term = get_queried_object();
-					the_archive_title( '<h1 class="page-title p-name">' . Kind_Taxonomy::get_icon( $term->slug ), '</h1>' );
+					$iw26_term = get_queried_object();
+					the_archive_title( '<h1 class="page-title p-name">' . Kind_Taxonomy::get_icon( $iw26_term->slug ), '</h1>' );
 					the_archive_description( '<div class="taxonomy-description p-summary">', '</div>' );
-					printf( '<a class="u-url" href="%1$s"></a>', get_self_link() );
+					printf( '<a class="u-url" href="%1$s"></a>', esc_url( get_self_link() ) );
 
 			?>
 			</header><!-- .page-header -->
@@ -56,5 +58,5 @@ get_header(); ?>
 
 <?php
 	get_sidebar();
-	get_footer(); 
+	get_footer();
 ?>

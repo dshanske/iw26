@@ -1,6 +1,8 @@
 <?php
 /**
  * Functions which enhance the theme by hooking into WordPress
+ *
+ * @package IW26
  */
 
 /**
@@ -57,16 +59,19 @@ function iw26_get_main_class() {
 }
 
 /**
- * Adds custom classes to the array of body classes.
+ * Uses the privacy policy page's title as the text of the privacy policy link.
  *
- * @param array $classes Classes for the body element.
- * @return array
+ * @since 1.0.0
+ *
+ * @param string $link               The privacy policy link HTML.
+ * @param string $privacy_policy_url The privacy policy page URL.
+ * @return string
  */
 function iw26_privacy_link( $link, $privacy_policy_url ) {
 	$privacy_policy_url = get_privacy_policy_url();
-	$policy_page_id = (int) get_option( 'wp_page_for_privacy_policy' );
-	$page_title     = ( $policy_page_id ) ? get_the_title( $policy_page_id ) : '';
-		 
+	$policy_page_id     = (int) get_option( 'wp_page_for_privacy_policy' );
+	$page_title         = ( $policy_page_id ) ? get_the_title( $policy_page_id ) : '';
+
 	if ( $privacy_policy_url && $page_title ) {
 		$link = sprintf(
 			'<a class="privacy-policy-link" href="%s" rel="privacy-policy">%s</a>',
@@ -136,9 +141,8 @@ function iw26_post_classes( $classes ) {
 		if ( 'venue' === get_post_type() ) {
 			$classes[] = 'h-card';
 		} elseif ( 'page' !== get_post_type() ) {
-			// Adds a class for microformats v2
+			// Microformats 2, with the classic hentry on the same element.
 			$classes[] = 'h-entry';
-			// add hentry to the same tag as h-entry
 			$classes[] = 'hentry';
 		}
 	}
@@ -148,23 +152,23 @@ function iw26_post_classes( $classes ) {
 add_filter( 'post_class', 'iw26_post_classes' );
 
 /**
- * Adds mf2 to avatar
+ * Marks avatars as u-photo, unless they are already a u-featured image.
  *
- * @param array             $args Arguments passed to get_avatar_data(), after processing.
- * @param int|string|object $id_or_email A user ID, email address, or comment object
- * @return array $args
+ * @since 1.0.0
+ *
+ * @param array $args Arguments passed to get_avatar_data(), after processing.
+ * @return array
  */
-function iw26_get_avatar_data( $args, $id_or_email ) {
-	if ( ! isset( $args['class'] ) ) {
-		$args['class'] = array();
+function iw26_get_avatar_data( $args ) {
+	$classes = isset( $args['class'] ) ? (array) $args['class'] : array();
+	if ( ! in_array( 'u-featured', $classes, true ) ) {
+		$classes[] = 'u-photo';
 	}
-	if ( ! in_array( 'u-featured', $args['class'] ) ) {
-		$args['class'][] = 'u-photo';
-	}
+	$args['class'] = $classes;
 	return $args;
 }
 
-add_filter( 'get_avatar_data', 'iw26_get_avatar_data', 11, 2 );
+add_filter( 'get_avatar_data', 'iw26_get_avatar_data', 11 );
 
 /**
  * Wraps the_content in e-content
@@ -173,6 +177,11 @@ add_filter( 'get_avatar_data', 'iw26_get_avatar_data', 11, 2 );
  * (Post Kinds' response context, maps, syndication links) stay outside
  * e-content. The blank lines let wpautop, which runs later, give the first
  * paragraph its opening <p>.
+ *
+ * @since 1.0.0
+ *
+ * @param string $content The post content.
+ * @return string
  */
 function iw26_the_content( $content ) {
 	if ( is_feed() ) {
@@ -300,6 +309,13 @@ add_action( 'rss_head', 'iw26_image_rss' );
 add_action( 'commentsrss2_head', 'iw26_image_rss' );
 
 
+/**
+ * Whether a 404 is for a single post or page, rather than an archive.
+ *
+ * @since 1.0.0
+ *
+ * @return bool
+ */
 function iw26_is_404_singular() {
 	// If any of these are present it is an attempt to get a single object not an archive.
 	foreach ( array( 'name', 'page', 'p', 'pagename', 'attachment', 'attachment_id' ) as $var ) {
@@ -310,6 +326,13 @@ function iw26_is_404_singular() {
 	return false;
 }
 
+/**
+ * Whether a 404 is for a date archive.
+ *
+ * @since 1.0.0
+ *
+ * @return bool
+ */
 function iw26_is_404_date() {
 	// If any of these are present it is an attempt to get a date.
 	foreach ( array( 'year', 'day', 'monthnum' ) as $var ) {
@@ -331,7 +354,14 @@ function iw26_has_content( $post = 0 ) {
 	return $post && ! empty( $post->post_content );
 }
 
-// Return the filename of an icon based on name if the file exists
+/**
+ * Returns the path of one of the theme's SVG icons.
+ *
+ * @since 1.0.0
+ *
+ * @param string $name Icon name, the file name in svg/ without .svg.
+ * @return string|null Path, or null if there is no such icon.
+ */
 function iw26_get_icon_filename( $name ) {
 	$svg = sprintf( '%1$ssvg/%2$s.svg', plugin_dir_path( __DIR__ ), $name );
 	if ( file_exists( $svg ) ) {
@@ -340,23 +370,39 @@ function iw26_get_icon_filename( $name ) {
 	return null;
 }
 
+/**
+ * Returns the SVG markup of one of the theme's icons.
+ *
+ * @since 1.0.0
+ *
+ * @param string $icon Icon name. Anything other than a string is returned unchanged.
+ * @return string|null|mixed The SVG, or null if there is no such icon.
+ */
 function iw26_get_icon_svg( $icon ) {
 	if ( ! is_string( $icon ) ) {
 		return $icon;
 	}
 
 	$file = iw26_get_icon_filename( $icon );
-	
+
 	if ( $file ) {
 		$icon = file_get_contents( $file ); // phpcs:ignore
 		if ( $icon ) {
 			return $icon;
 		}
 	}
-	
+
 	return null;
 }
 
+/**
+ * Returns one of the theme's SVG icons, wrapped in a span with the classes icon and icon-<name>.
+ *
+ * @since 1.0.0
+ *
+ * @param string $name Icon name.
+ * @return string HTML, or an empty string if there is no such icon.
+ */
 function iw26_get_icon( $name ) {
 	$svg = iw26_get_icon_svg( $name );
 	if ( ! $svg ) {
@@ -366,15 +412,28 @@ function iw26_get_icon( $name ) {
 }
 
 /**
+ * Displays one of the theme's SVG icons.
+ *
+ * @since 1.0.0
+ *
+ * @see iw26_get_icon()
+ *
+ * @param string $name Icon name.
+ * @return void
+ */
+function iw26_the_icon( $name ) {
+	echo iw26_get_icon( $name ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The theme's own SVG file.
+}
+
+/**
  * Add dropdown icon if menu item has children.
  *
  * @param  string $title The menu item's title.
  * @param  object $item  The current menu item.
  * @param  array  $args  An array of wp_nav_menu() arguments.
- * @param  int    $depth Depth of menu item. Used for padding.
  * @return string $title The menu item's title with dropdown icon.
  */
-function iw26_dropdown_icon_to_menu_link( $title, $item, $args, $depth ) {
+function iw26_dropdown_icon_to_menu_link( $title, $item, $args ) {
 	if ( 'primary' === $args->theme_location ) {
 		foreach ( $item->classes as $value ) {
 			if ( 'menu-item-has-children' === $value || 'page_item_has_children' === $value ) {
@@ -385,13 +444,19 @@ function iw26_dropdown_icon_to_menu_link( $title, $item, $args, $depth ) {
 
 	return $title;
 }
-add_filter( 'nav_menu_item_title', 'iw26_dropdown_icon_to_menu_link', 10, 4 );
+add_filter( 'nav_menu_item_title', 'iw26_dropdown_icon_to_menu_link', 10, 3 );
 
 /**
- * Add icon to widget title for specific widgets.
- **/
-
-function iw26_widget_title( $title, $instance = null, $id_base = null ) {
+ * Adds an icon before the titles of Tempus Fugit's This Week and On This Day widgets.
+ *
+ * @since 1.0.0
+ *
+ * @param string     $title    Widget title.
+ * @param array|null $instance Widget settings.
+ * @param string     $id_base  Widget's base ID.
+ * @return string
+ */
+function iw26_widget_title( $title, $instance = null, $id_base = null ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed
 	if ( 'tempus_thisweek_widget' === $id_base ) {
 		$title = iw26_get_icon( 'week' ) . $title;
 	}
@@ -402,19 +467,41 @@ function iw26_widget_title( $title, $instance = null, $id_base = null ) {
 }
 add_filter( 'widget_title', 'iw26_widget_title', 10, 3 );
 
-function iw26_comment_reply_link_args( $args, $comment, $post ) {
+/**
+ * Shows the comment reply link as an icon, with the text for screen readers.
+ *
+ * @since 1.0.0
+ *
+ * @param array $args Comment reply link arguments.
+ * @return array
+ */
+function iw26_comment_reply_link_args( $args ) {
 	$args['reply_text'] = iw26_get_icon( 'reply' ) . '<span class="screen-reader-text">' . $args['reply_text'] . '</span>';
 	return $args;
 }
 
-add_filter( 'comment_reply_link_args', 'iw26_comment_reply_link_args', 10, 3 );
+add_filter( 'comment_reply_link_args', 'iw26_comment_reply_link_args' );
 
+/**
+ * Gives untitled adjacent posts link text: their excerpt, trimmed content or date.
+ *
+ * With Post Kinds, the kind's own title for the post is used.
+ *
+ * @since 1.0.0
+ *
+ * @param string       $output   The adjacent post link HTML.
+ * @param string       $format   Link anchor format.
+ * @param string       $link     Link permalink format.
+ * @param WP_Post|null $post     The adjacent post.
+ * @param string       $adjacent 'previous' or 'next'.
+ * @return string
+ */
 function iw26_adjacent_post_link( $output, $format, $link, $post, $adjacent ) {
 	if ( ! $post ) {
 		return $output;
 	}
 	$previous = ( 'previous' === $adjacent );
-		
+
 	if ( empty( $post->post_title ) ) {
 		if ( ! empty( $post->post_excerpt ) ) {
 			$title = mb_strimwidth( wp_strip_all_tags( $post->post_excerpt ), 0, 40, '...' );
@@ -429,19 +516,19 @@ function iw26_adjacent_post_link( $output, $format, $link, $post, $adjacent ) {
 		}
 
 		/** This filter is documented in wp-includes/post-template.php */
-		$title = apply_filters( 'the_title', $title, $post->ID );
-			   
+		$title = apply_filters( 'the_title', $title, $post->ID ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core's filter.
+
 		$date = mysql2date( get_option( 'date_format' ), $post->post_date );
 		$rel  = $previous ? 'prev' : 'next';
 
-		$string = '<a href="' . get_permalink( $post ) . '" rel="' . $rel . '">';
-		
+		$string = '<a href="' . esc_url( get_permalink( $post ) ) . '" rel="' . $rel . '">';
+
 		$inlink = str_replace( '%title', $title, $link );
 		$inlink = str_replace( '%date', $date, $inlink );
 		$inlink = $string . $inlink . '</a>';
-										 
+
 		$output = str_replace( '%link', $inlink, $format );
-	}                             
+	}
 
 	return $output;
 }
@@ -449,6 +536,14 @@ function iw26_adjacent_post_link( $output, $format, $link, $post, $adjacent ) {
 add_filter( 'next_post_link', 'iw26_adjacent_post_link', 11, 5 );
 add_filter( 'previous_post_link', 'iw26_adjacent_post_link', 11, 5 );
 
+/**
+ * Adds rel="prev" to the previous posts page link.
+ *
+ * @since 1.0.0
+ *
+ * @param string $attr Link attributes.
+ * @return string
+ */
 function iw26_previous_posts_link_attributes( $attr ) {
 	$attr   = explode( ' ', $attr );
 	$attr[] = 'rel="prev"';
@@ -458,6 +553,14 @@ function iw26_previous_posts_link_attributes( $attr ) {
 add_filter( 'previous_posts_link_attributes', 'iw26_previous_posts_link_attributes', 9 );
 
 
+/**
+ * Adds rel="next" to the next posts page link.
+ *
+ * @since 1.0.0
+ *
+ * @param string $attr Link attributes.
+ * @return string
+ */
 function iw26_next_posts_link_attributes( $attr ) {
 	$attr   = explode( ' ', $attr );
 	$attr[] = 'rel="next"';
@@ -466,180 +569,33 @@ function iw26_next_posts_link_attributes( $attr ) {
 
 add_filter( 'next_posts_link_attributes', 'iw26_next_posts_link_attributes', 9 );
 
-function iw26_paginate_links( $r, $args = '' ) {
-	global $wp_query, $wp_rewrite;
- 
-	// Setting up default values based on the current URL.
-	$pagenum_link = html_entity_decode( get_pagenum_link() );
-	$url_parts    = explode( '?', $pagenum_link );
- 
-	// Get max pages and current page out of the current query, if available.
-	$total   = isset( $wp_query->max_num_pages ) ? $wp_query->max_num_pages : 1;
-	$current = get_query_var( 'paged' ) ? (int) get_query_var( 'paged' ) : 1;
- 
-	// Append the format placeholder to the base URL.
-	$pagenum_link = trailingslashit( $url_parts[0] ) . '%_%';
- 
-	// URL base depends on permalink settings.
-	$format  = $wp_rewrite->using_index_permalinks() && ! strpos( $pagenum_link, 'index.php' ) ? 'index.php/' : '';
-	$format .= $wp_rewrite->using_permalinks() ? user_trailingslashit( $wp_rewrite->pagination_base . '/%#%', 'paged' ) : '?paged=%#%';
- 
-	$defaults = array(
-		'base'               => $pagenum_link, // http://example.com/all_posts.php%_% : %_% is replaced by format (below).
-		'format'             => $format, // ?page=%#% : %#% is replaced by the page number.
-		'total'              => $total,
-		'current'            => $current,
-		'aria_current'       => 'page',
-		'show_all'           => false,
-		'prev_next'          => true,
-		'prev_text'          => __( '&laquo; Previous' ),
-		'next_text'          => __( 'Next &raquo;' ),
-		'end_size'           => 1,
-		'mid_size'           => 2,
-		'type'               => 'plain',
-		'add_args'           => array(), // Array of query args to add.
-		'add_fragment'       => '',
-		'before_page_number' => '',
-		'after_page_number'  => '',
+/**
+ * Adds rel="prev" and rel="next" to the previous and next links of paginate_links().
+ *
+ * @since 1.0.0
+ *
+ * @param string $output Pagination HTML.
+ * @return string
+ */
+function iw26_paginate_links( $output ) {
+	return str_replace(
+		array( '<a class="prev page-numbers"', '<a class="next page-numbers"' ),
+		array( '<a rel="prev" class="prev page-numbers"', '<a rel="next" class="next page-numbers"' ),
+		$output
 	);
- 
-	$args = wp_parse_args( $args, $defaults );
- 
-	if ( ! is_array( $args['add_args'] ) ) {
-		$args['add_args'] = array();
-	}
- 
-	// Merge additional query vars found in the original URL into 'add_args' array.
-	if ( isset( $url_parts[1] ) ) {
-		// Find the format argument.
-		$format       = explode( '?', str_replace( '%_%', $args['format'], $args['base'] ) );
-		$format_query = isset( $format[1] ) ? $format[1] : '';
-		wp_parse_str( $format_query, $format_args );
- 
-		// Find the query args of the requested URL.
-		wp_parse_str( $url_parts[1], $url_query_args );
- 
-		// Remove the format argument from the array of query arguments, to avoid overwriting custom format.
-		foreach ( $format_args as $format_arg => $format_arg_value ) {
-			unset( $url_query_args[ $format_arg ] );
-		}
- 
-		$args['add_args'] = array_merge( $args['add_args'], urlencode_deep( $url_query_args ) );
-	}
- 
-	// Who knows what else people pass in $args.
-	$total = (int) $args['total'];
-	if ( $total < 2 ) {
-		return;
-	}
-	$current  = (int) $args['current'];
-	$end_size = (int) $args['end_size']; // Out of bounds? Make it the default.
-	if ( $end_size < 1 ) {
-		$end_size = 1;
-	}
-	$mid_size = (int) $args['mid_size'];
-	if ( $mid_size < 0 ) {
-		$mid_size = 2;
-	}
- 
-	$add_args   = $args['add_args'];
-	$r          = '';
-	$page_links = array();
-	$dots       = false;
- 
-	if ( $args['prev_next'] && $current && 1 < $current ) :
-		$link = str_replace( '%_%', 2 == $current ? '' : $args['format'], $args['base'] );
-		$link = str_replace( '%#%', $current - 1, $link );
-		if ( $add_args ) {
-			$link = add_query_arg( $add_args, $link );
-		}
-		$link .= $args['add_fragment'];
- 
-		$page_links[] = sprintf(
-			'<a class="prev page-numbers" href="%s" rel="prev">%s</a>',
-			/**
-			 * Filters the paginated links for the given archive pages.
-			 *
-			 * @since 3.0.0
-			 *
-			 * @param string $link The paginated link URL.
-			 */
-			esc_url( apply_filters( 'paginate_links', $link ) ),
-			$args['prev_text']
-		);
-	endif;
- 
-	for ( $n = 1; $n <= $total; $n++ ) :
-		if ( $n == $current ) :
-			$page_links[] = sprintf(
-				'<span aria-current="%s" class="page-numbers current">%s</span>',
-				esc_attr( $args['aria_current'] ),
-				$args['before_page_number'] . number_format_i18n( $n ) . $args['after_page_number']
-			);
- 
-			$dots = true;
-		else :
-			if ( $args['show_all'] || ( $n <= $end_size || ( $current && $n >= $current - $mid_size && $n <= $current + $mid_size ) || $n > $total - $end_size ) ) :
-				$link = str_replace( '%_%', 1 == $n ? '' : $args['format'], $args['base'] );
-				$link = str_replace( '%#%', $n, $link );
-				if ( $add_args ) {
-					$link = add_query_arg( $add_args, $link );
-				}
-				$link .= $args['add_fragment'];
- 
-				$page_links[] = sprintf(
-					'<a class="page-numbers" href="%s">%s</a>',
-					/** This filter is documented in wp-includes/general-template.php */
-					esc_url( apply_filters( 'paginate_links', $link ) ),
-					$args['before_page_number'] . number_format_i18n( $n ) . $args['after_page_number']
-				);
- 
-				$dots = true;
-			elseif ( $dots && ! $args['show_all'] ) :
-				$page_links[] = '<span class="page-numbers dots">' . __( '&hellip;' ) . '</span>';
- 
-				$dots = false;
-			endif;
-		endif;
-	endfor;
- 
-	if ( $args['prev_next'] && $current && $current < $total ) :
-		$link = str_replace( '%_%', $args['format'], $args['base'] );
-		$link = str_replace( '%#%', $current + 1, $link );
-		if ( $add_args ) {
-			$link = add_query_arg( $add_args, $link );
-		}
-		$link .= $args['add_fragment'];
- 
-		$page_links[] = sprintf(
-			'<a class="next page-numbers" href="%s" rel="next">%s</a>',
-			/** This filter is documented in wp-includes/general-template.php */
-			esc_url( apply_filters( 'paginate_links', $link ) ),
-			$args['next_text']
-		);
-	endif;
- 
-	switch ( $args['type'] ) {
-		case 'array':
-			return $page_links;
- 
-		case 'list':
-			$r .= "<ul class='page-numbers'>\n\t<li>";
-			$r .= implode( "</li>\n\t<li>", $page_links );
-			$r .= "</li>\n</ul>\n";
-			break;
- 
-		default:
-			$r = implode( "\n", $page_links );
-			break;
-	}
- 
-	return $r;
 }
+add_filter( 'paginate_links_output', 'iw26_paginate_links' );
 
-add_filter( 'paginate_links_output', 'iw26_paginate_links', 11, 2 );
 
-
+/**
+ * Returns the name of a post's first term in a taxonomy.
+ *
+ * @since 1.0.0
+ *
+ * @param string           $taxonomy Taxonomy name.
+ * @param int|WP_Post|null $post     Optional. Post ID or object. Defaults to the current post.
+ * @return string|false Term name, or false if there is none.
+ */
 function iw26_get_single_post_term_name( $taxonomy, $post = null ) {
 	$post = get_post( $post );
 	if ( ! $post ) {
@@ -656,7 +612,7 @@ function iw26_get_single_post_term_name( $taxonomy, $post = null ) {
 	return false;
 }
 
-		
+
 
 
 /**

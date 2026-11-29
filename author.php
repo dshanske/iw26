@@ -3,6 +3,8 @@
  * The template for displaying author archive pages
  *
  * @link https://codex.wordpress.org/Template_Hierarchy
+ *
+ * @package IW26
  */
 
 get_header(); ?>

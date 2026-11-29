@@ -2,9 +2,8 @@
 /**
  * The template for displaying image attachments
  *
- * @package WordPress
- * @subpackage Twenty_Sixteen
- * @since Twenty Sixteen 1.0
+ * @package IW26
+ * @since 1.0.0
  */
 
 get_header(); ?>
@@ -38,13 +37,13 @@ get_header(); ?>
 							/**
 							 * Filter the default iw26 image attachment size.
 							 *
-							 * @since Twenty Sixteen 1.0
+							 * @since 1.0.0
 							 *
 							 * @param string $image_size Image size. Default 'large'.
 							 */
-							$image_size = apply_filters( 'iw26_attachment_size', 'large' );
+							$iw26_image_size = apply_filters( 'iw26_attachment_size', 'large' );
 
-							printf( '<a href="%1$s">%2$s</a>', esc_url( wp_get_attachment_url() ), wp_get_attachment_image( get_the_ID(), $image_size ) );
+							printf( '<a href="%1$s">%2$s</a>', esc_url( wp_get_attachment_url() ), wp_get_attachment_image( get_the_ID(), $iw26_image_size ) );
 						?>
 
 						<?php iw26_excerpt( 'entry-caption' ); ?>
@@ -70,23 +69,21 @@ get_header(); ?>
 					<?php iw26_entry_meta(); ?>
 						<?php
 						// Retrieve attachment metadata.
-						$metadata = wp_get_attachment_metadata();
-						if ( $metadata ) {
-							if ( array_key_exists( 'camera', $metadata['image_meta'] ) ) {
-								printf(
-									'<span class="camera-type"><span class="screen-reader-text">%1$s</span>%2$s</span>',
-									_x( 'Camera Model', 'Used before camera model.', 'iw26' ),
-									$metadata['image_meta']['camera']
-								);
-							}
+						$iw26_metadata = wp_get_attachment_metadata();
+						if ( ! empty( $iw26_metadata['image_meta']['camera'] ) ) {
+							printf(
+								'<span class="camera-type"><span class="screen-reader-text">%1$s</span>%2$s</span>',
+								esc_html_x( 'Camera Model', 'Used before camera model.', 'iw26' ),
+								esc_html( $iw26_metadata['image_meta']['camera'] )
+							);
 						}
-						$source = get_post_meta( get_the_ID(), '_source_url', true );
-						if ( $source ) {
+						$iw26_source = get_post_meta( get_the_ID(), '_source_url', true );
+						if ( $iw26_source ) {
 							printf(
 								'<span class="original-media-url"><span class="screen-reader-text">%1$s</span><a href="%2$s">%3$s</a></span>',
-								_x( 'Original Source URL', 'Used before original source URL.', 'iw26' ),
-								esc_url( $source ),
-								__( 'Original Source URL:', 'iw26' )
+								esc_html_x( 'Original Source URL', 'Used before original source URL.', 'iw26' ),
+								esc_url( $iw26_source ),
+								esc_html__( 'Original Source URL:', 'iw26' )
 							);
 						}
 						?>

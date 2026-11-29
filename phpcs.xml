@@ -53,6 +53,25 @@
 	#############################################################################
 	-->
 
+	<!-- Theme functions that return HTML they have already escaped (or that comes from
+		 the theme's own SVG files), so output from them needn't be escaped again. -->
+	<rule ref="WordPress.Security.EscapeOutput">
+		<properties>
+			<property name="customAutoEscapedFunctions" type="array">
+				<element value="iw26_get_icon"/>
+				<element value="iw26_get_author_hcard"/>
+				<element value="iw26_get_archive_thumbnail"/>
+				<element value="iw26_get_post_location"/>
+				<element value="iw26_get_venue_links"/>
+				<element value="iw26_get_venue_types"/>
+				<element value="iw26_get_syndication_links"/>
+				<element value="iw26_get_post_kind_label"/>
+				<element value="iw26_post_link"/>
+				<element value="iw26_paginate_links"/>
+			</property>
+		</properties>
+	</rule>
+
 	<!-- Verify that the text_domain is set to the desired text-domain.
 		 Multiple valid text domains can be provided as a comma-delimited list. -->
 	<rule ref="WordPress.WP.I18n">
@@ -91,6 +110,12 @@
 		<properties>
 			<property name="prefixes" type="array" value="iw26" />
 		</properties>
+		<!-- The tests define the WordPress test library's own constants. -->
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+
+	<rule ref="WordPress.WP.EnqueuedResourceParameters">
+		<exclude-pattern>/tests/*</exclude-pattern>
 	</rule>
 
 

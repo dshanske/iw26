@@ -10,16 +10,8 @@
  */
 
 // Choose the parent class once, after plugins have loaded.
-if ( class_exists( '\Webmention\Comment_Walker' ) ) {
-	/**
-	 * Parent class when the Webmention plugin is active.
-	 */
-	class IW26_Comment_Walker_Base extends \Webmention\Comment_Walker {} // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound
-} else {
-	/**
-	 * Parent class without the Webmention plugin.
-	 */
-	class IW26_Comment_Walker_Base extends Walker_Comment {} // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound
+if ( ! class_exists( 'IW26_Comment_Walker_Base', false ) ) {
+	class_alias( class_exists( '\Webmention\Comment_Walker' ) ? '\Webmention\Comment_Walker' : 'Walker_Comment', 'IW26_Comment_Walker_Base' );
 }
 
 /**
@@ -28,7 +20,8 @@ if ( class_exists( '\Webmention\Comment_Walker' ) ) {
  * The content is also the p-name, as in the Webmention plugin's markup, so parsers
  * don't imply a name from the whole comment.
  */
-class IW26_Comment_Walker extends IW26_Comment_Walker_Base { // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound
+class IW26_Comment_Walker extends IW26_Comment_Walker_Base {
+ // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound
 
 	/**
 	 * Whether a comment was received by webmention.
