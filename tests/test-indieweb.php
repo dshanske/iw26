@@ -143,4 +143,21 @@ class Test_IW26_IndieWeb extends WP_UnitTestCase {
 		$this->assertMatchesRegularExpression( '/h-card[^>]*>/', $html );
 		$this->assertStringContainsString( 'Jo Example', $html );
 	}
+
+	/**
+	 * With no address, phone or key, the plugin's h-card has no empty list items (#3).
+	 *
+	 * @group plugins
+	 */
+	public function test_hcard_has_no_empty_list_items() {
+		$hcard = iw26_get_author_hcard( self::factory()->user->create(), array( 'me' => false ) );
+		$this->assertDoesNotMatchRegularExpression( '#<li[^>]*>\s*</li>#', $hcard );
+	}
+
+	/**
+	 * The theme hides the h-card's property list when it is empty.
+	 */
+	public function test_empty_hcard_property_list_is_hidden() {
+		$this->assertStringContainsString( '.hcard-properties:empty{display:none}', file_get_contents( get_template_directory() . '/css/default.min.css' ) );
+	}
 }
