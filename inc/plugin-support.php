@@ -6,6 +6,8 @@
  * @package IW26
  */
 
+defined( 'ABSPATH' ) || exit;
+
 require get_template_directory() . '/inc/class-iw26-comment-walker.php';
 
 /**
@@ -329,4 +331,31 @@ function iw26_is_week_archive() {
 	}
 	// Core sets w to 0 on other date archives; weeks start at 1.
 	return (int) get_query_var( 'w' ) > 0;
+}
+
+/**
+ * Displays the photos of the posts in the current query as a grid (Post Kinds' photo archives).
+ *
+ * Each photo is an h-entry linking to its post, with the image as its u-photo.
+ *
+ * @since 1.0.0
+ *
+ * @return void
+ */
+function iw26_the_photo_grid() {
+	echo '<div class="photogrid"><ul>';
+	while ( have_posts() ) {
+		the_post();
+		$photos = class_exists( 'Kind_Post' ) ? ( new Kind_Post( get_the_ID() ) )->get_photo( false ) : false;
+		foreach ( (array) $photos as $photo ) {
+			printf(
+				'<li class="h-entry"><a class="u-url" href="%1$s"><img class="u-photo" src="%2$s" srcset="%3$s" alt="%4$s" /></a></li>',
+				esc_url( get_permalink() ),
+				esc_url( (string) wp_get_attachment_image_url( $photo ) ),
+				esc_attr( (string) wp_get_attachment_image_srcset( $photo ) ),
+				esc_attr( wp_strip_all_tags( get_the_excerpt( $photo ) ) )
+			);
+		}
+	}
+	echo '</ul></div>';
 }

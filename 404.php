@@ -2,9 +2,8 @@
 /**
  * The template for displaying 404 pages (not found)
  *
- * @package WordPress
- * @subpackage Twenty_Sixteen
- * @since Twenty Sixteen 1.0
+ * @package IW26
+ * @since 1.0.0
  */
 
 get_header(); ?>
@@ -14,10 +13,10 @@ get_header(); ?>
 			<section class="error-404 not-found">
 			<?php if ( iw26_is_404_singular() ) { ?>
 					<header class="page-header">
-						<h1 class="page-title"><?php _e( 'Oops! That page can&rsquo;t be found.', 'iw26' ); ?></h1>
+						<h1 class="page-title"><?php esc_html_e( 'Oops! That page can&rsquo;t be found.', 'iw26' ); ?></h1>
 					</header><!-- .page-header -->
 					<div class="page-content">
-						<p><?php _e( 'It looks like nothing was found at this location. Maybe try a search?', 'iw26' ); ?></p>
+						<p><?php esc_html_e( 'It looks like nothing was found at this location. Maybe try a search?', 'iw26' ); ?></p>
 	
 						<?php get_search_form(); ?>
 	
@@ -26,24 +25,24 @@ get_header(); ?>
 	
 						<?php if ( function_exists( 'get_original_of_form' ) ) : ?>
 						<p><?php esc_html_e( 'Or search for posts by their syndicated copies', 'iw26' ); ?></p>
-						<?php get_original_of_form(); ?>
+							<?php get_original_of_form(); ?>
 						<?php endif; ?>
 					</div><!-- .page-content -->
-			<?php } else if ( iw26_is_404_date() ) { ?>
+			<?php } elseif ( iw26_is_404_date() ) { ?>
 					<header class="page-header">
-						<h1 class="page-title"><?php _e( 'Oops! There were no posts made during this period', 'iw26' ); ?></h1>
+						<h1 class="page-title"><?php esc_html_e( 'Oops! There were no posts made during this period', 'iw26' ); ?></h1>
 					</header><!-- .page-header -->
 					<div class="page-content">
-						<p><?php _e( 'It looks there were no posts made during this period', 'iw26' ); ?></p>
+						<p><?php esc_html_e( 'It looks there were no posts made during this period', 'iw26' ); ?></p>
 	
 						<br />
 					</div><!-- .page-content -->
 			<?php } else { ?>
 					<header class="page-header">
-						<h1 class="page-title"><?php _e( 'Oops! That archive can&rsquo;t be found.', 'iw26' ); ?></h1>
+						<h1 class="page-title"><?php esc_html_e( 'Oops! That archive can&rsquo;t be found.', 'iw26' ); ?></h1>
 					</header><!-- .page-header -->
 					<div class="page-content">
-						<p><?php _e( 'It looks there are no posts available', 'iw26' ); ?></p>
+						<p><?php esc_html_e( 'It looks there are no posts available', 'iw26' ); ?></p>
 	
 						<?php get_search_form(); ?>
 	
@@ -52,7 +51,7 @@ get_header(); ?>
 	
 						<?php if ( function_exists( 'get_original_of_form' ) ) : ?>
 						<p><?php esc_html_e( 'Or search for posts by their syndicated copies', 'iw26' ); ?></p>
-						<?php get_original_of_form(); ?>
+							<?php get_original_of_form(); ?>
 						<?php endif; ?>
 					</div><!-- .page-content -->
 			<?php } ?>

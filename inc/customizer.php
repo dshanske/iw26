@@ -2,15 +2,14 @@
 /**
  * Twenty Sixteen Customizer functionality
  *
- * @package WordPress
- * @subpackage Twenty_Sixteen
- * @since Twenty Sixteen 1.0
+ * @package IW26
+ * @since 1.0.0
  */
 
 /**
  * Sets up the WordPress core custom header and custom background features.
  *
- * @since Twenty Sixteen 1.0
+ * @since 1.0.0
  *
  * @see iw26_header_style()
  */
@@ -18,7 +17,7 @@ function iw26_custom_header_and_background() {
 	/**
 	 * Filter the arguments used when adding 'custom-header' support in Twenty Sixteen.
 	 *
-	 * @since Twenty Sixteen 1.0
+	 * @since 1.0.0
 	 *
 	 * @param array $args {
 	 *     An array of custom-header support arguments.
@@ -36,8 +35,7 @@ function iw26_custom_header_and_background() {
 		apply_filters(
 			'iw26_custom_header_args',
 			array(
-				// 'default-text-color'     => $default_text_color,
-					'width'              => 1200,
+				'width'                  => 1200,
 				'height'                 => 280,
 				'flex-height'            => true,
 				'wp-head-callback'       => 'iw26_header_style',
@@ -53,7 +51,7 @@ if ( ! function_exists( 'iw26_header_style' ) ) :
 	 *
 	 * Create your own iw26_header_style() function to override in a child theme.
 	 *
-	 * @since Twenty Sixteen 1.0
+	 * @since 1.0.0
 	 *
 	 * @see iw26_custom_header_and_background().
 	 */
@@ -78,12 +76,12 @@ if ( ! function_exists( 'iw26_header_style' ) ) :
 		</style>
 		<?php
 	}
-endif; // iw26_header_style
+endif; // End iw26_header_style().
 
 /**
  * Adds postMessage support for site title and description for the Customizer.
  *
- * @since Twenty Sixteen 1.0
+ * @since 1.0.0
  *
  * @param WP_Customize_Manager $wp_customize The Customizer object.
  */
@@ -109,14 +107,13 @@ function iw26_customize_register( $wp_customize ) {
 			)
 		);
 	}
-
 }
 add_action( 'customize_register', 'iw26_customize_register', 11 );
 
 /**
  * Render the site title for the selective refresh partial.
  *
- * @since Twenty Sixteen 1.2
+ * @since 1.0.0
  * @see iw26_customize_register()
  *
  * @return void
@@ -128,7 +125,7 @@ function iw26_customize_partial_blogname() {
 /**
  * Render the site tagline for the selective refresh partial.
  *
- * @since Twenty Sixteen 1.2
+ * @since 1.0.0
  * @see iw26_customize_register()
  *
  * @return void

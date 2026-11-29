@@ -2,9 +2,8 @@
 /**
  * The template for displaying search results pages
  *
- * @package WordPress
- * @subpackage Twenty_Sixteen
- * @since Twenty Sixteen 1.0
+ * @package IW26
+ * @since 1.0.0
  */
 
 get_header(); ?>
@@ -15,7 +14,12 @@ get_header(); ?>
 		<?php if ( have_posts() ) : ?>
 
 			<header class="page-header">
-				<h1 class="page-title"><?php printf( __( 'Search Results for: %s', 'iw26' ), '<span>' . esc_html( get_search_query() ) . '</span>' ); ?></h1>
+				<h1 class="page-title">
+					<?php
+					/* translators: %s: Search query. */
+					printf( esc_html__( 'Search Results for: %s', 'iw26' ), '<span>' . esc_html( get_search_query() ) . '</span>' );
+					?>
+				</h1>
 			</header><!-- .page-header -->
 
 			<?php

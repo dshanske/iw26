@@ -17,9 +17,30 @@ class Test_IW26_Functions extends WP_UnitTestCase {
 	 */
 	public function data_hex2rgb() {
 		return array(
-			'six digits with hash' => array( '#1a2b3c', array( 'red' => 26, 'green' => 43, 'blue' => 60 ) ),
-			'six digits'           => array( 'ffffff', array( 'red' => 255, 'green' => 255, 'blue' => 255 ) ),
-			'three digits'         => array( '#f0a', array( 'red' => 255, 'green' => 0, 'blue' => 170 ) ),
+			'six digits with hash' => array(
+				'#1a2b3c',
+				array(
+					'red'   => 26,
+					'green' => 43,
+					'blue'  => 60,
+				),
+			),
+			'six digits'           => array(
+				'ffffff',
+				array(
+					'red'   => 255,
+					'green' => 255,
+					'blue'  => 255,
+				),
+			),
+			'three digits'         => array(
+				'#f0a',
+				array(
+					'red'   => 255,
+					'green' => 0,
+					'blue'  => 170,
+				),
+			),
 			'invalid length'       => array( '#abcd', array() ),
 			'empty'                => array( '', array() ),
 		);
