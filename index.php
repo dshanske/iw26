@@ -35,13 +35,9 @@ get_header(); ?>
 				/*
 				 * If installed, include the Post-Kind-specific template for the content.
 				 * If you want to override this in a child theme, then include a file
-				 * called content-___.php (where ___ is the Post Kind name) and that will be used instead.
+				 * called content-___.php (where ___ is the post kind slug, or the post format without Post Kinds) and that will be used instead.
 				 */
-				if ( class_exists( 'Kind_Taxonomy' ) ) {
-					get_template_part( 'template-parts/content', get_post_kind() );
-				} else {
-					get_template_part( 'template-parts/content' );
-				}
+				get_template_part( 'template-parts/content', iw26_get_content_template_name() );
 				// End the loop.
 			endwhile;
 
