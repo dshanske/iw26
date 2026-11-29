@@ -21,6 +21,50 @@ function iw26_plugin_support() {
 
 add_action( 'init', 'iw26_plugin_support', 11 );
 
+require get_template_directory() . '/inc/class-iw26-comment-walker.php';
+
+/**
+ * Uses the theme's comment walker, which adds Microformats 2 to comments.
+ *
+ * Runs after the Webmention plugin sets its own walker (priority 5); the theme's
+ * walker extends it when the plugin is active.
+ *
+ * @param array $args wp_list_comments() arguments.
+ * @return array
+ */
+function iw26_list_comments_args( $args ) {
+	$args['walker'] = new IW26_Comment_Walker();
+	return $args;
+}
+add_filter( 'wp_list_comments_args', 'iw26_list_comments_args' );
+
+/**
+ * Returns the number of comments shown in the comment list.
+ *
+ * When the Webmention plugin shows reactions (likes, reposts, bookmarks and so on)
+ * separately as facepiles, they are left out of the count, as they are of the list.
+ *
+ * @param int|WP_Post $post Optional. Post ID or object. Defaults to the current post.
+ * @return int
+ */
+function iw26_get_comments_count( $post = 0 ) {
+	$post = get_post( $post );
+	if ( ! $post ) {
+		return 0;
+	}
+	if ( ! function_exists( 'separate_webmentions_from_comments' ) || ! separate_webmentions_from_comments() ) {
+		return (int) get_comments_number( $post );
+	}
+	return (int) get_comments(
+		array(
+			'post_id'      => $post->ID,
+			'status'       => 'approve',
+			'count'        => true,
+			'type__not_in' => get_webmention_comment_type_names(),
+		)
+	);
+}
+
 /**
  * Returns the ID of the site's representative author.
  *
