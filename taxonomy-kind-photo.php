@@ -21,7 +21,7 @@ get_header(); ?>
 
 			?>
 			</header><!-- .page-header -->
-			<?php iw26_the_photo_grid(); ?>
+			<?php iw26_the_photo_grid( 'post' ); ?>
 			<?php
 
 			// Previous/next page navigation.

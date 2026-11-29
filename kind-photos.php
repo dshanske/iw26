@@ -14,13 +14,14 @@ get_header(); ?>
 
 			<header class="page-header">
 			<?php
+					// A photo feed: an h-feed of h-item photos.
 					the_archive_title( '<h1 class="page-title p-name">', '</h1>' );
 					the_archive_description( '<div class="taxonomy-description p-summary">', '</div>' );
 					iw26_the_archive_feed_url();
 
 			?>
 			</header><!-- .page-header -->
-			<?php iw26_the_photo_grid(); ?>
+			<?php iw26_the_photo_grid( 'all' ); ?>
 			<?php
 
 			// Previous/next page navigation.
