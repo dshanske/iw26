@@ -1,0 +1,131 @@
+<?php
+/**
+ * Tests for the h-card helpers and IndieWeb plugin integration.
+ *
+ * @package IW26
+ */
+
+/**
+ * Tests iw26_get_representative_author_id(), iw26_get_author_hcard() and the post byline.
+ */
+class Test_IW26_IndieWeb extends WP_UnitTestCase {
+
+	/**
+	 * Clears the IndieWeb plugin's author options.
+	 */
+	public function set_up() {
+		parent::set_up();
+		// The IndieWeb plugin turns single-author mode on by default; tests opt in explicitly.
+		update_option( 'iw_single_author', 0 );
+		delete_option( 'iw_default_author' );
+		update_option( 'show_avatars', 1 );
+	}
+
+	/**
+	 * The default author is used in single-author mode.
+	 */
+	public function test_representative_author_single_author_mode() {
+		$user_id = self::factory()->user->create();
+		update_option( 'iw_single_author', 1 );
+		update_option( 'iw_default_author', $user_id );
+		$this->assertSame( $user_id, iw26_get_representative_author_id() );
+	}
+
+	/**
+	 * A single-author site uses its only author.
+	 */
+	public function test_representative_author_single_author_site() {
+		$user_id = self::factory()->user->create( array( 'role' => 'author' ) );
+		self::factory()->post->create( array( 'post_author' => $user_id ) );
+		$this->assertSame( $user_id, iw26_get_representative_author_id() );
+	}
+
+	/**
+	 * A multi-author site without a default author has none.
+	 */
+	public function test_representative_author_multi_author_site() {
+		self::factory()->post->create( array( 'post_author' => self::factory()->user->create( array( 'role' => 'author' ) ) ) );
+		self::factory()->post->create( array( 'post_author' => self::factory()->user->create( array( 'role' => 'author' ) ) ) );
+		wp_cache_delete( 'is_multi_author', 'posts' );
+		$this->assertSame( 0, iw26_get_representative_author_id() );
+	}
+
+	/**
+	 * Posts without an author don't make a site multi-author.
+	 */
+	public function test_representative_author_ignores_posts_without_author() {
+		$user_id = self::factory()->user->create( array( 'role' => 'author' ) );
+		self::factory()->post->create( array( 'post_author' => $user_id ) );
+		self::factory()->post->create( array( 'post_author' => 0 ) );
+		$this->assertSame( $user_id, iw26_get_representative_author_id() );
+	}
+
+	/**
+	 * Unknown users have no h-card.
+	 */
+	public function test_hcard_unknown_user() {
+		$this->assertSame( '', iw26_get_author_hcard( 0 ) );
+		$this->assertSame( '', iw26_get_author_hcard( PHP_INT_MAX ) );
+	}
+
+	/**
+	 * Without the IndieWeb plugin, the theme's biography is an h-card with name, URL and photo.
+	 */
+	public function test_hcard_fallback_biography() {
+		if ( class_exists( '\Indieweb\Hcard\User' ) ) {
+			$this->markTestSkipped( 'The IndieWeb plugin renders the h-card.' );
+		}
+		$user_id = self::factory()->user->create(
+			array(
+				'display_name' => 'Jo & "Co"',
+				'description'  => 'About Jo',
+			)
+		);
+		$hcard   = iw26_get_author_hcard( $user_id );
+		$this->assertStringContainsString( 'class="p-author h-card author-info"', $hcard );
+		$this->assertStringContainsString( 'class="p-name u-url author-link" href="' . esc_url( get_author_posts_url( $user_id ) ) . '"', $hcard );
+		$this->assertStringContainsString( '>Jo &amp; &quot;Co&quot;</a>', $hcard );
+		$this->assertStringContainsString( 'u-photo', $hcard );
+		$this->assertStringContainsString( '<p class="author-bio p-note">', $hcard );
+	}
+
+	/**
+	 * With the IndieWeb plugin, its h-card template is used.
+	 *
+	 * @group plugins
+	 */
+	public function test_hcard_indieweb_plugin() {
+		$this->assertTrue( class_exists( '\Indieweb\Hcard\User' ), 'The IndieWeb plugin is not loaded.' );
+		$user_id = self::factory()->user->create( array( 'display_name' => 'Jo Example' ) );
+		$hcard   = iw26_get_author_hcard( $user_id, array( 'me' => false ) );
+		$this->assertStringContainsString( 'hcard-display h-card', $hcard );
+		$this->assertStringContainsString( 'class="hcard-name p-name n">Jo Example</p>', $hcard );
+	}
+
+	/**
+	 * Posts name their author as a p-author h-card, on archives and single posts.
+	 */
+	public function test_entry_meta_byline_on_single_post() {
+		$user_id = self::factory()->user->create( array( 'display_name' => 'Jo Example' ) );
+		$post_id = self::factory()->post->create( array( 'post_author' => $user_id ) );
+		$this->go_to( get_permalink( $post_id ) );
+		the_post();
+		ob_start();
+		iw26_entry_meta();
+		$meta = ob_get_clean();
+		$this->assertStringContainsString( '<span class="author p-author vcard h-card">', $meta );
+		$this->assertStringContainsString( '>Jo Example</a>', $meta );
+	}
+
+	/**
+	 * Posts without an author have no byline, rather than an empty h-card.
+	 */
+	public function test_entry_meta_no_byline_without_author() {
+		$post_id = self::factory()->post->create( array( 'post_author' => 0 ) );
+		$this->go_to( get_permalink( $post_id ) );
+		the_post();
+		ob_start();
+		iw26_entry_meta();
+		$this->assertStringNotContainsString( 'p-author', ob_get_clean() );
+	}
+}

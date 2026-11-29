@@ -7,28 +7,6 @@
  * @package WordPress
  */
 
-if ( ! function_exists( 'iw26_single_author_site' ) ) :
-	/**
-	 * Prints HTML with meta information for the categories, tags.
-	 *
-	 * Create your own iw26_single_author_site() function to override in a child theme.
-	 *
-	 * @since Twenty Sixteen 1.0
-	 */
-	function iw26_single_author_site() {
-		if ( ! is_multi_author() && is_front_page() && class_exists( 'IndieWeb_Plugin' ) ) {
-			$author_avatar_size = apply_filters( 'iw26_author_avatar_size', 49 );
-			printf(
-				'<span class="byline"><span class="p-author author vcard h-card">%1$s<span class="screen-reader-text">%2$s </span> <a class="url fn n u-url" href="%3$s">%4$s</a></span></span>',
-				get_avatar( get_option( 'iw_default_author', get_the_author_meta( 'ID' ) ), $author_avatar_size ),
-				_x( 'Author', 'Used before post author name.', 'iw26' ),
-				esc_url( get_author_posts_url( get_option( 'iw_default_author' ) ) ),
-				get_the_author()
-			);
-		}
-	}
-endif;
-
 if ( ! function_exists( 'iw26_entry_meta' ) ) :
 	/**
 	 * Prints HTML with meta information for the categories, tags.
@@ -38,17 +16,16 @@ if ( ! function_exists( 'iw26_entry_meta' ) ) :
 	 * @since Twenty Sixteen 1.0
 	 */
 	function iw26_entry_meta() {
-		if ( 'post' === get_post_type() ) {
-			if ( ! is_singular() ) {
-				$author_avatar_size = apply_filters( 'iw26_author_avatar_size', 49 );
-				printf(
-					'<span class="byline"><span class="screen-reader-text">%1$s</span><span class="author p-author vcard h-card">%2$s <a class="url fn n u-url" href="%3$s">%4$s</a></span></span>',    
-					_x( 'Author', 'Used before post author name.', 'iw26' ),
-					get_avatar( get_the_author_meta( 'ID' ), $author_avatar_size ),
-					esc_url( get_author_posts_url( get_the_author_meta( 'ID' ) ) ),
-					get_the_author()
-				);
-			}
+		// Every post with an author names it, including single posts, where the h-entry is on the body.
+		if ( 'post' === get_post_type() && get_userdata( (int) get_the_author_meta( 'ID' ) ) ) {
+			$author_avatar_size = apply_filters( 'iw26_author_avatar_size', 49 );
+			printf(
+				'<span class="byline"><span class="screen-reader-text">%1$s</span><span class="author p-author vcard h-card">%2$s <a class="url fn n u-url" href="%3$s">%4$s</a></span></span>',
+				esc_html_x( 'Author', 'Used before post author name.', 'iw26' ),
+				get_avatar( get_the_author_meta( 'ID' ), $author_avatar_size ),
+				esc_url( get_author_posts_url( get_the_author_meta( 'ID' ) ) ),
+				esc_html( get_the_author() )
+			);
 		}
 
 		if ( in_array( get_post_type(), array( 'post', 'attachment', 'page' ) ) ) {
