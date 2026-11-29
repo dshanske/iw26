@@ -1,12 +1,15 @@
 <?php
 /**
- * The template for displaying search forms in Indieweb Publisher
+ * The form for finding a post by the URL of one of its syndicated copies.
  *
- * @package Indieweb Publisher
+ * Syndication Links' get_original_of_form() uses this template when the theme has one.
+ *
+ * @package IW26
  */
+
 ?>
-<form method="get" id="originalofform" action="<?php echo esc_url( home_url( '/' ) ); ?>" role="search">
-	<label for="s" class="screen-reader-text"><?php esc_html_e( 'Search', 'indieweb-publisher' ); ?></label>
-	<input type="text" class="field" name="original-of" value="<?php echo esc_attr( get_query_var( 'original-of' ) ); ?>" id="original-of" placeholder="<?php esc_attr_e( 'Original Of &hellip;', 'indieweb-publisher' ); ?>" />
-	<input type="submit" class="submit" id="originalofsubmit" value="<?php esc_attr_e( 'Lookup Original', 'indieweb-publisher' ); ?>" />
+<form method="get" id="originalofform" class="original-of-form" action="<?php echo esc_url( home_url( '/' ) ); ?>" role="search">
+	<label for="original-of" class="screen-reader-text"><?php esc_html_e( 'URL of a syndicated copy', 'iw26' ); ?></label>
+	<input type="url" class="field" name="original-of" value="<?php echo esc_attr( get_query_var( 'original-of' ) ); ?>" id="original-of" placeholder="<?php esc_attr_e( 'https://example.com/&hellip;', 'iw26' ); ?>" />
+	<input type="submit" class="submit" id="originalofsubmit" value="<?php esc_attr_e( 'Look up original', 'iw26' ); ?>" />
 </form>

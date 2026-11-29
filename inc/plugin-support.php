@@ -1,19 +1,10 @@
 <?php
 /**
- * Code that improves theme support for various plugins
+ * Integration with the supported plugins: IndieWeb, Webmention, Simple Location,
+ * Syndication Links and Post Kinds. Each plugin is optional.
+ *
+ * @package IW26
  */
-
-function iw26_plugin_support() {
-	/*
-	 * Adds support for Syndication Links
-	 */
-	if ( class_exists( 'Syn_Meta' ) && has_filter( 'the_content', array( 'Syn_Config', 'the_content' ) ) ) {
-		remove_filter( 'the_content', array( 'Syn_Config', 'the_content' ), 30 );
-	}
-
-}
-
-add_action( 'init', 'iw26_plugin_support', 11 );
 
 require get_template_directory() . '/inc/class-iw26-comment-walker.php';
 
@@ -203,4 +194,43 @@ function iw26_get_archive_map_url() {
 		return str_replace( $home, $home . 'map/', trailingslashit( $self ) );
 	}
 	return trailingslashit( $self ) . 'map/';
+}
+
+/**
+ * Returns a post's syndication links (Syndication Links), marked up as u-syndication.
+ *
+ * The plugin's display settings still apply: links the site hides stay hidden, as
+ * invisible data elements that parsers still read.
+ *
+ * @param int|WP_Post|null $post Optional. Post ID or object. Defaults to the current post.
+ * @param array            $args Optional. Display arguments for get_post_syndication_links().
+ *                               Defaults to icons only, without the text before the links.
+ * @return string HTML, or an empty string.
+ */
+function iw26_get_syndication_links( $post = null, $args = array() ) {
+	if ( ! function_exists( 'get_post_syndication_links' ) ) {
+		return '';
+	}
+	$args = wp_parse_args(
+		$args,
+		array(
+			'text'             => false,
+			'icons'            => true,
+			'show_text_before' => false,
+		)
+	);
+	return (string) get_post_syndication_links( $post, $args );
+}
+
+/**
+ * Displays a post's syndication links.
+ *
+ * @see iw26_get_syndication_links()
+ *
+ * @param int|WP_Post|null $post Optional. Post ID or object. Defaults to the current post.
+ * @param array            $args Optional. Display arguments.
+ * @return void
+ */
+function iw26_syndication_links( $post = null, $args = array() ) {
+	echo iw26_get_syndication_links( $post, $args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by Syndication Links.
 }
