@@ -4,16 +4,18 @@ Theme Name: IW26
 Theme URI: https://github.com/dshanske/iw26
 Author: David Shanske
 Author URI: https://david.shanske.com
-Description: This is an Indieweb Fork of Twenty Sixteen. Twenty Sixteen is a modernized take on an ever-popular WordPress layout — the horizontal masthead with an optional right sidebar. The theme is Microformats 2 compliant and supports all the major Indieweb plugins.
+Description: An IndieWeb fork of Twenty Sixteen for ClassicPress and WordPress, with Microformats 2 markup and support for the main IndieWeb plugins.
 Version: 1.0.0
-Tested up to: 5.4.2
-Requires PHP: 5.6
+Requires CP: 2.7
+Requires at least: 6.2
+Tested up to: 7.1
+Requires PHP: 7.4
 License: GNU General Public License v2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
-Tags: indieweb, microformats, one-column, two-columns, right-sidebar, accessibility-ready, custom-background, custom-colors, custom-header, custom-menu, editor-style, featured-images, flexible-header, post-kinds, rtl-language-support, sticky-post, threaded-comments, translation-re$
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Tags: blog, indieweb, microformats, one-column, two-columns, right-sidebar, accessibility-ready, custom-background, custom-colors, custom-header, custom-logo, custom-menu, editor-style, featured-images, flexible-header, rtl-language-support, sticky-post, threaded-comments, translation-ready
 Text Domain: iw26
+Domain Path: /languages
 GitHub Theme URI: dshanske/iw26
-GitHub Theme URI: https://github.com/dshanske/iw26
 Update URI: https://github.com/dshanske/iw26
 
 This theme, like WordPress, is licensed under the GPL.

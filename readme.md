@@ -1,23 +1,26 @@
 # IndieWeb Twenty Sixteen #
 **Contributors:** [dshanske](https://profiles.wordpress.org/dshanske)  
-**Requires at least:** WordPress 4.7  
-**Tested up to:** WordPress 5.0.2  
-**Version:** 1.0  
+**Requires CP:** 2.7  
+**Requires at least:** 6.2  
+**Tested up to:** 7.1  
+**Requires PHP:** 7.4  
+**Version:** 1.0.0  
 **License:** GPLv2 or later  
-**License URI:** http://www.gnu.org/licenses/gpl-2.0.html  
-**Tags:** one-column, two-columns, right-sidebar, accessibility-ready, custom-background, custom-colors, custom-header, custom-menu, editor-style, featured-images, flexible-header, microformats, post-formats, rtl-language-support, sticky-post, threaded-comments, translation-ready, blog  
+**License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
+**Tags:** blog, indieweb, microformats, one-column, two-columns, right-sidebar, accessibility-ready, custom-background, custom-colors, custom-header, custom-logo, custom-menu, editor-style, featured-images, flexible-header, rtl-language-support, sticky-post, threaded-comments, translation-ready  
+
+An IndieWeb fork of Twenty Sixteen for ClassicPress and WordPress, with Microformats 2 markup and support for the main IndieWeb plugins.
 
 ## Description ##
 This is an IndieWeb fork of Twenty Sixteen, which itself is a modernized take on an ever-popular WordPress layout — the horizontal masthead with an optional right sidebar that works perfectly for blogs and websites.
 
 * Mobile-first, Responsive Layout
-* Custom Colors
+* Dark Mode
 * Custom Header
-* Post Kinds Plugin Support
-* Simple Location Plugin Support
-* Indieweb Plugin Support
-* Syndication Links Plugin Support
-* Removal of older compatibility options and backport of improvements
+* Built for ClassicPress first, and tested on the latest WordPress
+* Microformats 2 markup throughout: h-entry, h-card, h-feed and h-cite
+* Support for the IndieWeb, Webmention, Post Kinds, Simple Location, Syndication Links and Tempus Fugit plugins
+* Removal of older compatibility options and block editor features
 
 
 For more information about the Indieweb go to https://indieweb.org. And for more about the original Twenty Sixteen please 
@@ -25,10 +28,9 @@ go to https://codex.wordpress.org/Twenty_Sixteen.
 
 ## Installation ##
 
-1. In your admin panel, go to Appearance -> Themes and click the 'Add New' button.
-2. Type in IW26 in the search form and press the 'Enter' key on your keyboard.
-3. Click on the 'Activate' button to use your new theme right away.
-5. Navigate to Appearance > Customize in your admin panel and customize to taste.
+1. Download the theme from https://github.com/dshanske/iw26 and upload it under Appearance > Themes > Add New, or place it in wp-content/themes/iw26.
+2. Activate it under Appearance > Themes.
+3. Customize it under Appearance > Customize.
 
 ## Original Copyright ##
 
@@ -65,9 +67,10 @@ Image used in screenshot.png: A photo by Austin Schmid (https://unsplash.com/sch
 * Add support for Simple Location plugin
 * Add support for Syndication Links plugin
 * Remove HTML5 shiv and IE compat support
-* Replace Genericons with Genericons Neue
+* Replace Genericons Icon Font with Genericons Neue SVGs
 * Add developer tool support
 * Update codesniffing and add composer dev dependencies for codesniffing
+* Removal of customisable colors in favor of automatic dark mode.
 
 ### Pre-Form ###
 * Original release of TwentySixteen was December 2015.
