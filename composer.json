@@ -37,7 +37,8 @@
 		"lint": "phpcs",
 		"lint:fix": "phpcbf",
 		"makepot": "wp i18n make-pot . languages/iw26.pot --exclude=vendor,node_modules,bin,tests",
-		"test": "phpunit"
+		"test": "phpunit",
+		"test:plugins": "phpunit --group default,plugins"
 	},
 	"scripts-descriptions": {
 		"build": "Compile sass/default.scss to css/default.css (with source map) and css/default.min.css",
@@ -45,6 +46,7 @@
 		"lint": "Check PHP against the coding standards in phpcs.xml",
 		"lint:fix": "Fix what phpcbf can fix automatically",
 		"makepot": "Regenerate languages/iw26.pot (requires WP-CLI)",
-		"test": "Run PHPUnit (set WP_TESTS_DIR; see bin/install-cp-tests.sh and bin/install-wp-tests.sh)"
+		"test": "Run PHPUnit (set WP_TESTS_DIR; see bin/install-cp-tests.sh and bin/install-wp-tests.sh)",
+		"test:plugins": "Run PHPUnit with the supported plugins active (also set IW26_TEST_PLUGINS_DIR; see bin/install-test-plugins.sh)"
 	}
 }
