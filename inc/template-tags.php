@@ -160,21 +160,31 @@ function iw26_syndication_links() {
 }
 
 
-if ( ! function_exists( 'iw26_attachment_datetime' ) ) :
-	function iw26_attachment_datetime( $post ) {
-		$post = get_post( $post );
-		if ( ! 'attachment' === get_post_type( $post ) ) {
-			return false;
-		}
-		$data = get_post_meta( $post->ID, '_wp_attachment_metadata', true );
-		if ( ! $data ) {
-			return;
-		}
-		$data      = $data['image_meta'];
-		$created   = sloc_get_attachment_datetime( $post );
-		return $created;
+/**
+ * Returns when an image attachment was taken.
+ *
+ * Uses Simple Location's reading of the image metadata when it is active, and
+ * otherwise the EXIF creation time that core stores.
+ *
+ * @param int|WP_Post $post Attachment ID or object.
+ * @return DateTimeInterface|false When the image was taken, or false if unknown.
+ */
+function iw26_attachment_datetime( $post ) {
+	$post = get_post( $post );
+	if ( ! $post || 'attachment' !== get_post_type( $post ) ) {
+		return false;
 	}
-endif;
+	if ( function_exists( 'sloc_get_attachment_datetime' ) ) {
+		$created = sloc_get_attachment_datetime( $post );
+		return ( $created instanceof DateTimeInterface ) ? $created : false;
+	}
+	$meta = wp_get_attachment_metadata( $post->ID );
+	if ( empty( $meta['image_meta']['created_timestamp'] ) ) {
+		return false;
+	}
+	$created = new DateTimeImmutable( '@' . (int) $meta['image_meta']['created_timestamp'] );
+	return $created->setTimezone( wp_timezone() );
+}
 
 if ( ! function_exists( 'iw26_date_format' ) ) :
 	function iw26_date_format() {
@@ -200,13 +210,16 @@ if ( ! function_exists( 'iw26_date_format' ) ) :
 		}
 
 
+		// Plain permalinks express date archives as ?m=YYYYMMDD, which always includes the year.
+		$has_year = get_query_var( 'year' ) || get_query_var( 'm' );
+
 		// If this is a On This Week archive.
-		if ( empty( get_query_var( 'year' ) ) && empty( get_query_var( 'monthnum' ) ) && ! empty( get_query_var( 'w' ) ) ) {
+		if ( ! $has_year && empty( get_query_var( 'monthnum' ) ) && ! empty( get_query_var( 'w' ) ) ) {
 			return $format;
 			// If this is a day archive.
 		} elseif ( is_day() ) {
 			// If this is an On This Day Archive.
-			if ( empty( get_query_var( 'year' ) ) ) {
+			if ( ! $has_year ) {
 				$format = 'Y';
 			} else {
 				$format = get_option( 'time_format' );
@@ -234,7 +247,7 @@ if ( ! function_exists( 'iw26_entry_date' ) ) :
 		$format = iw26_date_format();
 		if ( 'attachment' === get_post_type( $post ) ) {
 			$created = iw26_attachment_datetime( $post );
-			if ( $created instanceof DateTime ) {
+			if ( $created instanceof DateTimeInterface ) {
 				$time_string = '<time class="published dt-published" datetime="%1$s">%2$s</time>';
 				$time_string = sprintf(
 					$time_string,
@@ -485,20 +498,7 @@ if ( ! function_exists( 'iw26_the_custom_logo' ) ) :
 	 * @since Twenty Sixteen 1.2
 	 */
 	function iw26_the_custom_logo() {
-		if ( function_exists( 'the_custom_logo' ) ) {
-			the_custom_logo();
-		}
-	}
-endif;
-
-if ( ! function_exists( 'wp_body_open' ) ) :
-	/**
-	 * Shim for sites older than 5.2.
-	 *
-	 * @link https://core.trac.wordpress.org/ticket/12563
-	 */
-	function wp_body_open() {
-		do_action( 'wp_body_open' );
+		the_custom_logo();
 	}
 endif;
 
@@ -580,8 +580,6 @@ function iw26_archive_title( $title, $original_title, $prefix ) {
 		return iw26_get_icon( 'time' ) . $title;
 	} elseif ( is_numeric( get_query_var( 'w' ) ) && is_date() ) {
 		return iw26_get_icon( 'week' ) . $title;
-	} elseif ( get_query_var( 'kind_photos' ) ) {
-		return iw26_get_icon( 'picture' ) . $title;
 	} elseif ( is_tag() ) {
 		return iw26_get_icon( 'tag' ) . $title;
 	} elseif ( is_category() ) {

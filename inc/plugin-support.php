@@ -3,7 +3,7 @@
  * Code that improves theme support for various plugins
  */
 
-function twenty_sixteen_indieweb_plugin_support() {
+function iw26_plugin_support() {
 	/*
 	 * Adds support for Syndication Links
 	 */
@@ -19,4 +19,4 @@ function twenty_sixteen_indieweb_plugin_support() {
 
 }
 
-add_action( 'init', 'twenty_sixteen_indieweb_plugin_support', 11 );
+add_action( 'init', 'iw26_plugin_support', 11 );
