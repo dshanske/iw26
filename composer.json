@@ -20,7 +20,8 @@
 		"phpcompatibility/phpcompatibility-wp": "^2.1",
 		"scssphp/scssphp": "^2.1",
 		"phpunit/phpunit": "^9.6",
-		"yoast/phpunit-polyfills": "^4.0"
+		"yoast/phpunit-polyfills": "^4.0",
+		"mf2/mf2": "^0.5"
 	},
 	"config": {
 		"allow-plugins": {
