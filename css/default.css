@@ -2641,35 +2641,138 @@ p > video {
 /*--------------------------------------------------------------
 # Photo Grid
 --------------------------------------------------------------*/
-@media (max-aspect-ratio: 1/1) {
-  .photogrid li {
-    height: 30vh;
-  }
-}
-@media screen and (min-width: 50em) {
-  .photogrid a {
-    width: calc(25% - 6px);
-  }
-}
-.photogrid ul {
+/*
+ * Photo grids (Post Kinds' photo archives): justified rows. Each photo keeps its own
+ * shape, rows share a height and stretch to fill the width, and the order runs left
+ * to right. CSS only: each list item carries its photo's aspect ratio as --ratio,
+ * which sets both how much of a row it takes and its shape.
+ *
+ * Captions show on hover or keyboard focus, and below the photo on touch screens.
+ */
+.photogrid {
+  --row-height: 8rem;
   display: flex;
-  width: 100%;
   flex-wrap: wrap;
+  gap: 4px;
   list-style: none;
-  margin: 0;
-}
-.photogrid ul li {
-  height: 35vh;
-  flex-grow: 1;
-  padding: 2px;
-}
-.photogrid ul img {
-  max-height: 100%;
-  min-width: 100%;
-  object-fit: cover;
-  vertical-align: bottom;
+  margin: 0 7.6923% 3.5em;
+  padding: 0;
 }
 
+@media screen and (min-width: 44.375em) {
+  .photogrid {
+    --row-height: 12rem;
+  }
+}
+@media screen and (min-width: 56.875em) {
+  .photogrid {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+/* Items in a row grow in proportion to their ratio, so every photo keeps its shape. */
+.photogrid > li {
+  flex: calc(var(--ratio, 1) * 1000) 1 calc(var(--ratio, 1) * var(--row-height));
+  min-width: 0;
+}
+
+/* Takes up the rest of the last row, so its few photos aren't stretched across it. */
+.photogrid::after {
+  content: "";
+  flex: 1000000 1 0;
+}
+
+.photogrid-item {
+  margin: 0;
+  position: relative;
+}
+
+.photogrid-link {
+  aspect-ratio: var(--ratio, 1);
+  background: var(--form-color);
+  display: block;
+  overflow: hidden;
+}
+
+.photogrid-link img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+  width: 100%;
+}
+
+.photogrid-link:focus {
+  outline: 2px solid var(--link-color);
+  outline-offset: -2px;
+}
+
+.photogrid figcaption {
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+  bottom: 0;
+  color: #fff;
+  font-family: var(--font-family-input);
+  font-size: 13px;
+  font-size: 0.8125rem;
+  left: 0;
+  line-height: 1.4;
+  opacity: 0;
+  padding: 2em 0.75em 0.625em;
+  pointer-events: none; /* Clicks go through to the photo's link. */
+  position: absolute;
+  right: 0;
+  transform: translateY(0.5em);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.photogrid figcaption > * {
+  display: block;
+}
+
+.photogrid-title,
+.photogrid-summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.photogrid-date,
+.photogrid figcaption .sloc-display {
+  opacity: 0.85;
+}
+
+.photogrid-item:hover figcaption,
+.photogrid-item:focus-within figcaption {
+  opacity: 1;
+  transform: none;
+}
+
+.photogrid-item:hover img,
+.photogrid-item:focus-within img {
+  transform: scale(1.03);
+}
+
+/* Touch screens can't hover: show the caption below the photo. */
+@media (hover: none) {
+  .photogrid figcaption {
+    background: none;
+    color: var(--secondary-text-color);
+    opacity: 1;
+    padding: 0.375em 0 0.75em;
+    position: static;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photogrid figcaption,
+  .photogrid-link img {
+    transition: none;
+  }
+  .photogrid-item:hover img,
+  .photogrid-item:focus-within img {
+    transform: none;
+  }
+}
 /*--------------------------------------------------------------
 # Multisite
 --------------------------------------------------------------*/

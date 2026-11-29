@@ -470,4 +470,72 @@ class Test_IW26_Mf2 extends WP_UnitTestCase {
 		$this->assertSame( 2, (int) get_query_var( 'paged' ) );
 		$this->assertSame( get_year_link( 2020 ), iw26_get_archive_url() );
 	}
+
+	/**
+	 * Creates a published post with photos, for Post Kinds' photo archives.
+	 *
+	 * @param string $kind   Kind slug.
+	 * @param int    $photos Optional. Number of photos. Default 1.
+	 * @return int Post ID.
+	 */
+	private function create_photo_post( $kind, $photos = 1 ) {
+		$post_id = $this->create_post( array( 'post_title' => '' ) );
+		$urls    = array();
+		for ( $i = 0; $i < $photos; $i++ ) {
+			$urls[] = wp_get_attachment_url( self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg', $post_id ) );
+		}
+		wp_set_object_terms( $post_id, $kind, 'kind' );
+		update_post_meta( $post_id, 'mf2_photo', $urls );
+		update_post_meta( $post_id, '_kind_has_photo', 1 );
+		return $post_id;
+	}
+
+	/**
+	 * The photo kind archive is an h-feed of h-entry posts, each with its photo as u-photo.
+	 *
+	 * @group plugins
+	 */
+	public function test_photo_kind_archive() {
+		$this->create_photo_post( 'photo' );
+		$this->create_photo_post( 'photo' );
+		$feeds = $this->items_of_type( $this->parse( get_term_link( 'photo', 'kind' ), 'taxonomy-kind-photo.php' ), 'h-feed' );
+		$this->assertCount( 1, $feeds );
+		$this->assertCount( 2, $feeds[0]['children'] );
+		foreach ( $feeds[0]['children'] as $entry ) {
+			$this->assertSame( array( 'h-entry' ), $entry['type'] );
+			$this->assertCount( 1, $entry['properties']['photo'] );
+			$this->assertArrayHasKey( 'url', $entry['properties'] );
+			$this->assertArrayHasKey( 'published', $entry['properties'] );
+			$this->assertArrayNotHasKey( 'name', $entry['properties'], 'Photo posts have no title, so no name is implied from the caption.' );
+		}
+	}
+
+	/**
+	 * The archive of every photo is a photo feed: an h-feed of h-item photos, one per photo.
+	 *
+	 * @group plugins
+	 */
+	public function test_photos_archive_is_photo_feed() {
+		$post_id = $this->create_photo_post( 'note', 2 );
+		$this->create_photo_post( 'photo' );
+		$this->go_to( home_url( '/?kind_photos=1' ) );
+		$mf2   = Mf2\parse( $this->render( 'kind-photos.php' ), home_url( '/?kind_photos=1' ) );
+		$feeds = $this->items_of_type( $mf2, 'h-feed' );
+		$this->assertCount( 1, $feeds );
+		$this->assertSame( array( 'Photos' ), $feeds[0]['properties']['name'] );
+		$this->assertCount( 3, $feeds[0]['children'] );
+		foreach ( $feeds[0]['children'] as $item ) {
+			$this->assertSame( array( 'h-item' ), $item['type'] );
+			$this->assertCount( 1, $item['properties']['photo'] );
+			$this->assertArrayHasKey( 'name', $item['properties'] );
+			$this->assertArrayHasKey( 'published', $item['properties'] );
+		}
+		$urls = array_map(
+			static function ( $item ) {
+				return $item['properties']['url'][0];
+			},
+			$feeds[0]['children']
+		);
+		$this->assertSame( 2, count( array_keys( $urls, get_permalink( $post_id ), true ) ), 'Both photos link to their post.' );
+	}
 }
