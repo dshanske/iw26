@@ -24,13 +24,10 @@ get_header(); ?>
 						<br />
 
 	
-						<p><?php _e( 'Or search for posts by their syndicated copies', 'iw26' ); ?></p>					
-	
-						<?php
-						if ( function_exists( 'get_original_of_form' ) ) {
-							get_original_of_form();
-						}
-						?>
+						<?php if ( function_exists( 'get_original_of_form' ) ) : ?>
+						<p><?php esc_html_e( 'Or search for posts by their syndicated copies', 'iw26' ); ?></p>
+						<?php get_original_of_form(); ?>
+						<?php endif; ?>
 					</div><!-- .page-content -->
 			<?php } else if ( iw26_is_404_date() ) { ?>
 					<header class="page-header">
@@ -53,13 +50,10 @@ get_header(); ?>
 						<br />
 
 	
-						<p><?php _e( 'Or search for posts by their syndicated copies', 'iw26' ); ?></p>					
-	
-						<?php
-						if ( function_exists( 'get_original_of_form' ) ) {
-							get_original_of_form();
-						}
-						?>
+						<?php if ( function_exists( 'get_original_of_form' ) ) : ?>
+						<p><?php esc_html_e( 'Or search for posts by their syndicated copies', 'iw26' ); ?></p>
+						<?php get_original_of_form(); ?>
+						<?php endif; ?>
 					</div><!-- .page-content -->
 			<?php } ?>
 				</section><!-- .error-404 -->
