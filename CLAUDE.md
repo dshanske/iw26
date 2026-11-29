@@ -13,6 +13,13 @@ All tooling is Composer/PHP; there is no npm. Run `composer install` first (`ven
 - Build CSS: `composer build` compiles `sass/default.scss` with scssphp (`bin/build-css.php`) into `css/default.css` (expanded, with source map) and `css/default.min.css`. `composer build:dev` writes only the expanded file. Commit the compiled CSS with any SCSS change.
 - PHP lint (WPCS 3 + PHPCompatibilityWP via `phpcs.xml`): `composer lint`, or `vendor/bin/phpcs path/to/file.php` for one file. `composer lint:fix` runs phpcbf.
 - Translations: `composer makepot` (needs WP-CLI) regenerates `languages/iw26.pot`.
+- Tests: `composer test` runs PHPUnit; `vendor/bin/phpunit --filter test_name` runs one test. `WP_TESTS_DIR` must point at a test library:
+  - ClassicPress (local, primary): `bin/install-cp-tests.sh <db> <user> <pass> [host] [cp-version] true`. On the cpdev site, tests use the `cpdev` database with the `cptests_` table prefix (the site's own tables are `cpdev_`), so pass `true` to skip database creation.
+  - WordPress: `bin/install-wp-tests.sh` with the same arguments. CI uses this.
+- CI (`.github/workflows/ci.yml`) runs on pull requests only: phpcs, a check that `css/` matches `composer build`, and PHPUnit on PHP 7.4–8.5 against the latest WordPress.
+- Build tools need PHP 8.1+ (scssphp 2), so `composer.json` pins `config.platform.php` to 8.1. The theme itself supports PHP 7.4.
+
+Every helper function needs a PHPUnit test in `tests/test-*.php`. Tests for known bugs are marked incomplete with the issue number.
 
 `readme.txt` and `readme.md` are maintained separately; keep them in sync by hand.
 
