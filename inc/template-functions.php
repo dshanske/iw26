@@ -96,6 +96,31 @@ function iw26_pingback_header() {
 add_action( 'wp_head', 'iw26_pingback_header' );
 
 /**
+ * Returns the URL of the current archive's first page.
+ *
+ * Unlike get_self_link(), which rebuilds the URL from the home URL's host and so
+ * drops any port, this is the archive's own URL, without paging.
+ *
+ * @since 1.0.0
+ *
+ * @return string
+ */
+function iw26_get_archive_url() {
+	return get_pagenum_link( 1, false );
+}
+
+/**
+ * Displays the current archive's URL as the u-url of its h-feed.
+ *
+ * @since 1.0.0
+ *
+ * @return void
+ */
+function iw26_the_archive_feed_url() {
+	printf( '<data class="u-url" value="%s"></data>', esc_url( iw26_get_archive_url() ) );
+}
+
+/**
  * Returns the URL of the site's main h-feed: the posts page, or the home page when it lists posts.
  *
  * @return string
@@ -121,7 +146,7 @@ function iw26_get_h_feed_url() {
 function iw26_feed_header() {
 	$link = '<link rel="alternate" type="text/mf2+html" href="%1$s" title="%2$s" />' . PHP_EOL;
 	if ( get_query_var( 'kind_firehose' ) ) {
-		printf( $link, esc_url( get_self_link() ), esc_attr( get_bloginfo( 'name' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		printf( $link, esc_url( iw26_get_archive_url() ), esc_attr( get_bloginfo( 'name' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	} elseif ( is_singular() ) {
 		printf( $link, esc_url( iw26_get_h_feed_url() ), esc_attr( get_bloginfo( 'name' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
