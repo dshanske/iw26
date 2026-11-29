@@ -21,8 +21,8 @@ function iw26_body_classes( $classes ) {
 	if ( is_multi_author() ) {
 		$classes[] = 'group-blog';
 	}
-	// Adds a class of no-sidebar to sites without active sidebar.
-	if ( ! is_active_sidebar( 'sidebar-1' ) ) {
+	// The layout widens the content when there's no sidebar.
+	if ( ! iw26_has_sidebar() ) {
 		$classes[] = 'no-sidebar';
 	}
 	// Lists of posts are an h-feed. On single posts and venues the root microformat is on
@@ -30,12 +30,40 @@ function iw26_body_classes( $classes ) {
 	if ( ! is_singular() ) {
 		$classes[] = 'hfeed';
 		$classes[] = 'h-feed';
-	} elseif ( 'page' === get_post_type() && ! is_front_page() ) {
-		$classes[] = 'no-sidebar';
 	}
 	return $classes;
 }
 add_filter( 'body_class', 'iw26_body_classes' );
+
+/**
+ * Whether the current page shows the sidebar.
+ *
+ * Never without widgets, nor on pages other than the front page. On single posts it
+ * follows the "Sidebar on single posts" Customizer setting: shown, hidden on
+ * articles (posts that show a title; with Post Kinds, kinds such as article and
+ * event), or hidden.
+ *
+ * @since 1.0.0
+ *
+ * @return bool
+ */
+function iw26_has_sidebar() {
+	$has_sidebar = is_active_sidebar( 'sidebar-1' );
+	if ( $has_sidebar && is_page() && ! is_front_page() ) {
+		$has_sidebar = false;
+	} elseif ( $has_sidebar && is_singular( 'post' ) ) {
+		$setting     = get_theme_mod( 'iw26_single_sidebar', 'show' );
+		$has_sidebar = ! ( 'hide' === $setting || ( 'articles' === $setting && iw26_post_has_title() ) );
+	}
+	/**
+	 * Filters whether the current page shows the sidebar.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param bool $has_sidebar Whether to show the sidebar.
+	 */
+	return (bool) apply_filters( 'iw26_has_sidebar', $has_sidebar );
+}
 
 /**
  * Returns the classes for the <main> element.
