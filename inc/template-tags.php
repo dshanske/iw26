@@ -72,9 +72,7 @@ if ( ! function_exists( 'iw26_entry_meta' ) ) :
 			echo '</span>';
 		}
 
-		if ( function_exists( 'get_syndication_links' ) ) {
-			iw26_syndication_links();
-		}
+		iw26_syndication_links();
 
 		if ( function_exists( 'micropub_client_info' ) ) {
 			micropub_client_info();
@@ -122,21 +120,6 @@ function iw26_related_venues() {
 	}
 }
 
-/*
- * Wrapper function for a possible custom display of Syndication Links output
-  */
-function iw26_syndication_links() {
-	$args = array(
-		'text'             => false,
-		'icons'            => true,
-		'show_text_before' => false,
-	);
-	if ( 'hidden' === Syn_Meta::get_syndication_links_display_option() ) {
-		$args['icons'] = false;
-	}
-	
-	echo get_syndication_links( get_the_ID(), $args );
-}
 
 
 /**

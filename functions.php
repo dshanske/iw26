@@ -61,6 +61,9 @@ if ( ! function_exists( 'iw26_setup' ) ) :
 		// The theme places post locations and venue links itself (Simple Location).
 		add_theme_support( 'simple-location' );
 
+		// The theme places each post's syndication links in its footer; the plugin keeps adding comments' links.
+		add_theme_support( 'syndication-links', array( 'content' ) );
+
 		/*
 		 * Let WordPress manage the document title.
 		 * By adding theme support, we declare that this theme does not use a
