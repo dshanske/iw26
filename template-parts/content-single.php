@@ -23,9 +23,9 @@
 	} else {
 		the_content();
 	}
-			 // Hide biography in favor of h-card widget
-	if ( ! is_string( is_active_widget( false, false, 'hcard_widget', true ) ) ) {
-		get_template_part( 'template-parts/biography' );
+	// The IndieWeb plugin's h-card widget shows the author instead, when it is in use.
+	if ( ! is_active_widget( false, false, 'hcard_widget', true ) ) {
+		iw26_the_author_hcard( get_the_author_meta( 'ID' ), array( 'me' => false ) );
 	}
 	?>
 	</div><!-- .content -->
