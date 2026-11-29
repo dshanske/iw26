@@ -13,4 +13,10 @@
 			<directory prefix="test-" suffix=".php">./tests/</directory>
 		</testsuite>
 	</testsuites>
+	<groups>
+		<exclude>
+			<!-- Needs the supported plugins: composer test:plugins -->
+			<group>plugins</group>
+		</exclude>
+	</groups>
 </phpunit>

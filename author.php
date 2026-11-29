@@ -14,17 +14,7 @@ get_header(); ?>
 
 			<header class="page-header">
 			<?php
-			if ( class_exists( 'HCard_User' ) ) {
-				echo HCard_User::hcard(
-					get_the_author_meta( 'ID' ),
-					array(
-						'me' => false,
-					)
-				);
-			} else {
-				get_template_part( 'template-parts/biography' );
-			}
-
+			iw26_the_author_hcard( get_queried_object_id(), array( 'me' => false ) );
 			?>
 			</header><!-- .page-header -->
 

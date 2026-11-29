@@ -104,3 +104,44 @@ jobs:
 
       - name: Run PHPUnit
         run: composer test
+
+  phpunit-plugins:
+    name: PHPUnit with supported plugins (PHP 8.3, WordPress latest)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress_tests
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          extensions: mysqli
+
+      - name: Install Subversion
+        run: sudo apt-get update -q && sudo apt-get install -y -q subversion
+
+      - run: composer install --no-interaction --no-progress
+
+      - name: Install WordPress test library
+        run: bash bin/install-wp-tests.sh wordpress_tests root root 127.0.0.1 latest true
+
+      - name: Install the latest supported plugins
+        run: bash bin/install-test-plugins.sh "$RUNNER_TEMP/iw26-test-plugins"
+
+      - name: Run PHPUnit with plugins
+        run: composer test:plugins
+        env:
+          IW26_TEST_PLUGINS_DIR: ${{ runner.temp }}/iw26-test-plugins
