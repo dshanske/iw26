@@ -1,0 +1,106 @@
+name: CI
+
+# Pull requests only. Local testing is against ClassicPress (bin/install-cp-tests.sh);
+# CI tests against the latest WordPress.
+on:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: PHP coding standards
+    runs-on: ubuntu-latest
+    # Existing code doesn't pass yet; remove this once #24 lands.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: cs2pr
+
+      - run: composer install --no-interaction --no-progress
+
+      - run: vendor/bin/phpcs -q --report=checkstyle | cs2pr
+
+  build:
+    name: Compiled CSS is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - run: composer install --no-interaction --no-progress
+
+      - run: composer build
+
+      - name: Fail if css/ differs from sass/
+        run: |
+          if ! git diff --exit-code -- css/; then
+            echo "::error::css/ is out of date. Run composer build and commit the result."
+            exit 1
+          fi
+
+  phpunit:
+    name: PHPUnit (PHP ${{ matrix.php }}, WordPress latest)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.1', '8.3', '8.5']
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress_tests
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          extensions: mysqli
+
+      - name: Install Subversion
+        run: sudo apt-get update -q && sudo apt-get install -y -q subversion
+
+      # The lock file targets PHP 8.1, the minimum for the build tools (scssphp 2).
+      # The theme itself supports PHP 7.4, so that job resolves its own dependencies
+      # without scssphp, which the tests don't use.
+      - name: Install Composer dependencies (PHP 7.4)
+        if: matrix.php == '7.4'
+        run: |
+          composer config platform.php 7.4.33
+          composer remove --dev scssphp/scssphp --no-update --no-interaction
+          composer update --no-interaction --no-progress
+
+      - name: Install Composer dependencies
+        if: matrix.php != '7.4'
+        run: composer install --no-interaction --no-progress
+
+      - name: Install WordPress test library
+        run: bash bin/install-wp-tests.sh wordpress_tests root root 127.0.0.1 latest true
+
+      - name: Run PHPUnit
+        run: composer test
