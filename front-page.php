@@ -27,11 +27,7 @@ get_header(); ?>
 				 * If you want to override this in a child theme, then include a file
 				 * called content-___.php (where ___ is the Post Kind name) and that will be used instead.
 				 */
-				if ( class_exists( 'Kind_Taxonomy' ) ) {
-					get_template_part( 'template-parts/content-summary', get_post_kind() );
-				} else {
-					get_template_part( 'template-parts/content-summary' );
-				}
+				get_template_part( 'template-parts/content-summary', iw26_get_content_template_name() );
 				// End the loop.
 				// End of the loop.
 			}

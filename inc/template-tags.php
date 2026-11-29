@@ -41,16 +41,7 @@ if ( ! function_exists( 'iw26_entry_meta' ) ) :
 
 
 		if ( 'post' === get_post_type() ) {
-			if ( class_exists( 'Kind_Taxonomy' ) ) {
-				$kind = get_post_kind();
-				printf(
-					'<span class="entry-kind">%1$s<a href="%2$s">%3$s %4$s</a></span>',
-					sprintf( '<span class="screen-reader-text">%s </span>', _x( 'Kind', 'Used before post kind.', 'iw26' ) ),
-					esc_url( get_post_kind_link( $kind ) ),
-					Kind_Taxonomy::get_icon( get_post_kind_slug() ),
-					get_post_kind_string( $kind )
-				);
-			}
+			echo iw26_get_post_kind_label(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in iw26_get_post_kind_label().
 			iw26_entry_taxonomies();
 		}
 
@@ -318,7 +309,7 @@ if ( ! function_exists( 'iw26_post_thumbnail' ) ) :
 	 * @since Twenty Sixteen 1.0
 	 */
 	function iw26_post_thumbnail() {
-		if ( post_password_required() || is_attachment() || ! has_post_thumbnail() ) {
+		if ( post_password_required() || is_attachment() || ! has_post_thumbnail() || iw26_content_has_thumbnail() ) {
 			return;
 		}
 
