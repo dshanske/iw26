@@ -2803,6 +2803,12 @@ p > video {
   margin-right: 0.5em;
 }
 
+/* IndieWeb: the h-card's list of properties is empty when the profile has no address,
+   phone or key; hide it so its margin doesn't leave a gap. */
+.hcard-properties:empty {
+  display: none;
+}
+
 /*--------------------------------------------------------------
 # Media Queries
 --------------------------------------------------------------*/
