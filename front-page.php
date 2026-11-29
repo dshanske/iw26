@@ -1,28 +1,16 @@
 <?php
-/*
-Template Name: HCard Page
-* This template displays a full-width h-card of the author by default
-*
-*/
+/**
+ * The front page template: the site's representative h-card followed by recent posts.
+ *
+ * @package IW26
+ */
 
 get_header(); ?>
 
 <div id="primary" class="content-area">
 	<main id="main" class="site-main" role="main">
 		<?php
-		if ( class_exists( 'HCard_User' ) ) {
-			if ( get_option( 'iw_single_author' ) ) {
-				echo HCard_User::hcard(
-					get_option( 'iw_default_author' ),
-					array(
-						'me' => true,
-					)
-				);
-			}
-		} else {
-			get_template_part( 'template-parts/biography' );
-		}
-			
+		iw26_the_author_hcard( iw26_get_representative_author_id(), array( 'me' => true ) );
 		?>
 		<hr />
 		<ul class="front-page-list">
