@@ -2,10 +2,10 @@
 /**
  * The template part for displaying venues
  *
- * @package WordPress
- * @subpackage Twenty_Sixteen
- * @since Twenty Sixteen 1.0
+ * @package IW26
+ * @since 1.0.0
  */
+
 ?>
 
 <article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
@@ -13,15 +13,15 @@
 		<h1 class="entry-title">
 		<?php the_title( '<span class="p-name">', '</span>' ); ?>
 		<?php
-			if ( class_exists( 'Location_Taxonomy' ) ) {
-				$iw26_term = Location_Taxonomy::get_location_taxonomy( get_post() );
-				if ( $iw26_term ) {
-					// display_name() escapes the term names; a flag emoji may precede them.
-					printf( ' - %1$s', Location_Taxonomy::display_name( $iw26_term, array( 'links' => false ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				}
+		if ( class_exists( 'Location_Taxonomy' ) ) {
+			$iw26_term = Location_Taxonomy::get_location_taxonomy( get_post() );
+			if ( $iw26_term ) {
+				// display_name() escapes the term names; a flag emoji may precede them.
+				printf( ' - %1$s', Location_Taxonomy::display_name( $iw26_term, array( 'links' => false ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			}
-		?> 
-		</h1>
+		}
+		?>
+				</h1>
 		
 	</header><!-- .entry-header -->
 

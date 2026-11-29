@@ -20,9 +20,8 @@
  * For more information on hooks, actions, and filters,
  * {@link https://codex.wordpress.org/Plugin_API}
  *
- * @package WordPress
- * @subpackage Twenty_Sixteen
- * @since Twenty Sixteen 1.0
+ * @package IW26
+ * @since 1.0.0
  */
 
 /**
@@ -62,7 +61,7 @@ if ( ! function_exists( 'iw26_setup' ) ) :
 	 *
 	 * Create your own iw26_setup() function to override in a child theme.
 	 *
-	 * @since Twenty Sixteen 1.0
+	 * @since 1.0.0
 	 */
 	function iw26_setup() {
 		/*
@@ -95,7 +94,7 @@ if ( ! function_exists( 'iw26_setup' ) ) :
 		/*
 		 * Enable support for custom logo.
 		 *
-		 *  @since Twenty Sixteen 1.2
+		 *  @since 1.0.0
 		 */
 		add_theme_support(
 			'custom-logo',
@@ -128,9 +127,8 @@ if ( ! function_exists( 'iw26_setup' ) ) :
 
 		// Indicate widget sidebars can use selective refresh in the Customizer.
 		add_theme_support( 'customize-selective-refresh-widgets' );
-
 	}
-endif; // iw26_setup
+endif; // End iw26_setup().
 add_action( 'after_setup_theme', 'iw26_setup' );
 
 /**
@@ -140,7 +138,7 @@ add_action( 'after_setup_theme', 'iw26_setup' );
  *
  * @global int $content_width
  *
- * @since Twenty Sixteen 1.0
+ * @since 1.0.0
  */
 function iw26_content_width() {
 	$GLOBALS['content_width'] = apply_filters( 'iw26_content_width', 840 );
@@ -152,7 +150,7 @@ add_action( 'after_setup_theme', 'iw26_content_width', 0 );
  *
  * @link https://developer.wordpress.org/reference/functions/register_sidebar/
  *
- * @since Twenty Sixteen 1.0
+ * @since 1.0.0
  */
 function iw26_widgets_init() {
 	register_sidebar(
@@ -198,7 +196,7 @@ add_action( 'widgets_init', 'iw26_widgets_init' );
  *
  * Adds a `js` class to the root `<html>` element when JavaScript is detected.
  *
- * @since Twenty Sixteen 1.0
+ * @since 1.0.0
  */
 function iw26_javascript_detection() {
 	echo "<script>(function(html){html.className = html.className.replace(/\bno-js\b/,'js')})(document.documentElement);</script>\n";
@@ -208,7 +206,7 @@ add_action( 'wp_head', 'iw26_javascript_detection', 0 );
 /**
  * Enqueues scripts and styles.
  *
- * @since Twenty Sixteen 1.0
+ * @since 1.0.0
  */
 function iw26_scripts() {
 	// Theme stylesheet.
@@ -221,7 +219,7 @@ function iw26_scripts() {
 	}
 
 	if ( is_singular() && wp_attachment_is_image() ) {
-		wp_enqueue_script( 'iw26-keyboard-image-navigation', get_theme_file_uri() . '/js/keyboard-image-navigation.js', array( 'jquery' ), wp_get_theme()->get( 'Version' ) );
+		wp_enqueue_script( 'iw26-keyboard-image-navigation', get_theme_file_uri() . '/js/keyboard-image-navigation.js', array( 'jquery' ), wp_get_theme()->get( 'Version' ), true );
 	}
 
 	wp_enqueue_script( 'iw26-script', get_theme_file_uri() . '/js/functions.js', array( 'jquery' ), wp_get_theme()->get( 'Version' ), true );
@@ -241,7 +239,7 @@ add_action( 'wp_enqueue_scripts', 'iw26_scripts' );
 /**
  * Converts a HEX value to RGB.
  *
- * @since Twenty Sixteen 1.0
+ * @since 1.0.0
  *
  * @param string $color The original color, in 3- or 6-digit hexadecimal form.
  * @return array Array containing RGB (red, green, and blue) values for the given
@@ -290,7 +288,7 @@ require get_template_directory() . '/inc/customizer.php';
  * Add custom image sizes attribute to enhance responsive image functionality
  * for content images
  *
- * @since Twenty Sixteen 1.0
+ * @since 1.0.0
  *
  * @param string $sizes A source size value for use in a 'sizes' attribute.
  * @param array  $size  Image size. Accepts an array of width and height
@@ -300,16 +298,13 @@ require get_template_directory() . '/inc/customizer.php';
 function iw26_content_image_sizes_attr( $sizes, $size ) {
 	$width = $size[0];
 
-	840 <= $width && $sizes = '(max-width: 709px) 85vw, (max-width: 909px) 67vw, (max-width: 1362px) 62vw, 840px';
-
-	if ( 'page' === get_post_type() ) {
-		840 > $width && $sizes = '(max-width: ' . $width . 'px) 85vw, ' . $width . 'px';
-	} else {
-		840 > $width && 600 <= $width && $sizes = '(max-width: 709px) 85vw, (max-width: 909px) 67vw, (max-width: 984px) 61vw, (max-width: 1362px) 45vw, 600px';
-		600 > $width && $sizes                  = '(max-width: ' . $width . 'px) 85vw, ' . $width . 'px';
+	if ( 840 <= $width ) {
+		return '(max-width: 709px) 85vw, (max-width: 909px) 67vw, (max-width: 1362px) 62vw, 840px';
 	}
-
-	return $sizes;
+	if ( 'page' === get_post_type() || 600 > $width ) {
+		return '(max-width: ' . $width . 'px) 85vw, ' . $width . 'px';
+	}
+	return '(max-width: 709px) 85vw, (max-width: 909px) 67vw, (max-width: 984px) 61vw, (max-width: 1362px) 45vw, 600px';
 }
 add_filter( 'wp_calculate_image_sizes', 'iw26_content_image_sizes_attr', 10, 2 );
 
@@ -317,7 +312,7 @@ add_filter( 'wp_calculate_image_sizes', 'iw26_content_image_sizes_attr', 10, 2 )
  * Add custom image sizes attribute to enhance responsive image functionality
  * for post thumbnails
  *
- * @since Twenty Sixteen 1.0
+ * @since 1.0.0
  *
  * @param array $attr Attributes for the image markup.
  * @param int   $attachment Image attachment ID.
@@ -326,9 +321,12 @@ add_filter( 'wp_calculate_image_sizes', 'iw26_content_image_sizes_attr', 10, 2 )
  */
 function iw26_post_thumbnail_sizes_attr( $attr, $attachment, $size ) {
 	if ( 'post-thumbnail' === $size ) {
-		is_active_sidebar( 'sidebar-1' ) && $attr['sizes']   = '(max-width: 709px) 85vw, (max-width: 909px) 67vw, (max-width: 984px) 60vw, (max-width: 1362px) 62vw, 840px';
-		! is_active_sidebar( 'sidebar-1' ) && $attr['sizes'] = '(max-width: 709px) 85vw, (max-width: 909px) 67vw, (max-width: 1362px) 88vw, 1200px';
-		$attr['class']                                       = 'u-featured';
+		if ( is_active_sidebar( 'sidebar-1' ) ) {
+			$attr['sizes'] = '(max-width: 709px) 85vw, (max-width: 909px) 67vw, (max-width: 984px) 60vw, (max-width: 1362px) 62vw, 840px';
+		} else {
+			$attr['sizes'] = '(max-width: 709px) 85vw, (max-width: 909px) 67vw, (max-width: 1362px) 88vw, 1200px';
+		}
+		$attr['class'] = 'u-featured';
 	}
 	return $attr;
 }
@@ -337,7 +335,7 @@ add_filter( 'wp_get_attachment_image_attributes', 'iw26_post_thumbnail_sizes_att
 /**
  * Modifies tag cloud widget arguments to have all tags in the widget same font size.
  *
- * @since Twenty Sixteen 1.1
+ * @since 1.0.0
  *
  * @param array $args Arguments for tag cloud widget.
  * @return array A new modified arguments.
@@ -353,7 +351,7 @@ add_filter( 'widget_tag_cloud_args', 'iw26_widget_tag_cloud_args' );
 /**
  * Add preconnect for Google Fonts.
  *
- * @since Twenty Sixteen 1.6
+ * @since 1.0.0
  *
  * @param array  $urls           URLs to print for resource hints.
  * @param string $relation_type  The relation type the URLs are printed.
@@ -371,6 +369,14 @@ function iw26_resource_hints( $urls, $relation_type ) {
 }
 add_filter( 'wp_resource_hints', 'iw26_resource_hints', 10, 2 );
 
+/**
+ * Shows 30 posts per page on the photo kind archive, which is a grid.
+ *
+ * @since 1.0.0
+ *
+ * @param WP_Query $query The query.
+ * @return void
+ */
 function iw26_set_posts_per_page_for_kind_photos( $query ) {
 	if ( ! is_admin() && $query->is_main_query() && is_tax( 'kind', 'photo' ) ) {
 		$query->set( 'posts_per_page', '30' );
@@ -379,9 +385,13 @@ function iw26_set_posts_per_page_for_kind_photos( $query ) {
 add_action( 'pre_get_posts', 'iw26_set_posts_per_page_for_kind_photos' );
 
 /**
- * After the first page, do not use the front-page.php template.
- **/
-
+ * After the first page, uses index.php instead of the front-page.php template.
+ *
+ * @since 1.0.0
+ *
+ * @param string $template Path of the template to use.
+ * @return string
+ */
 function iw26_front_paged( $template ) {
 	if ( is_front_page() && is_paged() ) {
 		$new_template = locate_template( array( 'home.php', 'index.php' ) );
@@ -390,6 +400,5 @@ function iw26_front_paged( $template ) {
 		}
 	}
 	return $template;
-		
 }
 add_filter( 'template_include', 'iw26_front_paged', 99 );

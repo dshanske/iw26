@@ -16,8 +16,6 @@ jobs:
   lint:
     name: PHP coding standards
     runs-on: ubuntu-latest
-    # Existing code doesn't pass yet; remove this once #24 lands.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
@@ -30,6 +28,80 @@ jobs:
       - run: composer install --no-interaction --no-progress
 
       - run: vendor/bin/phpcs -q --report=checkstyle | cs2pr
+
+  cpcs:
+    name: ClassicPress coding standards (CPCS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - run: composer install --no-interaction --no-progress
+
+      # The ruleset ClassicPress directory reviewers use, from ClassicPress-Coding-Standards.
+      # It targets WPCS 2.3, which has a security advisory (code execution, fixed in
+      # WPCS 3.4.1), so it runs on the theme's WPCS 3 with its two WPCS 2 properties
+      # updated: use_default_whitelist is now usePHPFunctionsList, and
+      # check_translator_comments no longer exists.
+      - name: Get the CPCS ruleset
+        run: |
+          curl -sfL https://raw.githubusercontent.com/ClassicPress/ClassicPress-Coding-Standards/main/phpcs.xml -o "$RUNNER_TEMP/cpcs.xml"
+          sed -i -e 's/MY_DOMAIN/iw26/' -e '/check_translator_comments/d' -e 's/use_default_whitelist/usePHPFunctionsList/' "$RUNNER_TEMP/cpcs.xml"
+
+      - name: Run CPCS
+        run: vendor/bin/phpcs --standard="$RUNNER_TEMP/cpcs.xml" --ignore='*/vendor/*,*/tests/*,*/bin/*' --no-colors .
+
+  theme-check:
+    name: Theme Check (WordPress latest)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          extensions: mysqli
+          tools: wp-cli
+
+      - run: mkdir -p "$RUNNER_TEMP/wordpress"
+
+      - name: Install WordPress and Theme Check
+        working-directory: ${{ runner.temp }}/wordpress
+        run: |
+          wp core download --quiet
+          wp config create --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1 --skip-check --quiet
+          wp core install --url=http://localhost --title=IW26 --admin_user=admin --admin_password=admin --admin_email=admin@example.invalid --skip-email --quiet
+          wp plugin install theme-check --activate --quiet
+
+      # Check what would be released: the archive leaves out the files marked
+      # export-ignore in .gitattributes (tests, build scripts, tool configs).
+      - name: Install the theme as released
+        run: git archive --format=tar --prefix=iw26/ HEAD | tar -x -C "$RUNNER_TEMP/wordpress/wp-content/themes"
+
+      - name: Run Theme Check
+        working-directory: ${{ runner.temp }}/wordpress
+        run: wp theme-check run iw26 --format=json > "$RUNNER_TEMP/theme-check.json" || true
+
+      - name: Fail on results that apply to this theme
+        run: php bin/check-theme-check.php "$RUNNER_TEMP/theme-check.json"
 
   build:
     name: Compiled CSS is up to date

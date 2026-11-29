@@ -11,9 +11,8 @@
  *
  * @link https://codex.wordpress.org/Template_Hierarchy
  *
- * @package WordPress
- * @subpackage Twenty_Sixteen
- * @since Twenty Sixteen 1.0
+ * @package IW26
+ * @since 1.0.0
  */
 
 get_header(); ?>
@@ -28,7 +27,7 @@ get_header(); ?>
 					iw26_the_archive_thumbnail();
 					the_archive_title( '<h1 class="page-title p-name">', '</h1>' );
 					the_archive_description( '<div class="taxonomy-description p-summary">', '</div>' );
-					printf( '<a class="u-url" href="%1$s"></a>', get_self_link() );
+					iw26_the_archive_feed_url();
 
 			?>
 			<?php
@@ -55,7 +54,7 @@ get_header(); ?>
 			endwhile;
 
 			if ( is_date() && function_exists( 'tempus_get_the_date_navigation' ) ) {
-				echo tempus_get_the_date_navigation();
+				echo tempus_get_the_date_navigation(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by Tempus Fugit.
 			}
 
 			// Previous/next page navigation.

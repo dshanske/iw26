@@ -69,4 +69,13 @@ class Test_IW26_Icons extends WP_UnitTestCase {
 		$icon = iw26_get_icon( 'week' );
 		$this->assertSame( substr_count( $icon, '<svg' ), substr_count( $icon, '</svg>' ) );
 	}
+
+	/**
+	 * The icon template tag prints the icon.
+	 */
+	public function test_the_icon() {
+		ob_start();
+		iw26_the_icon( 'week' );
+		$this->assertSame( iw26_get_icon( 'week' ), ob_get_clean() );
+	}
 }

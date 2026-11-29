@@ -5,9 +5,8 @@
  * The area of the page that contains both current comments
  * and the comment form.
  *
- * @package WordPress
- * @subpackage Twenty_Sixteen
- * @since Twenty Sixteen 1.0
+ * @package IW26
+ * @since 1.0.0
  */
 
 /*
@@ -60,7 +59,7 @@ if ( post_password_required() ) {
 		// If comments are closed and there are comments, let's leave a little note, shall we?
 	if ( ! comments_open() && get_comments_number() && post_type_supports( get_post_type(), 'comments' ) ) :
 		?>
-	<p class="no-comments"><?php _e( 'Comments are closed.', 'iw26' ); ?></p>
+	<p class="no-comments"><?php esc_html_e( 'Comments are closed.', 'iw26' ); ?></p>
 	<?php endif; ?>
 
 	<?php

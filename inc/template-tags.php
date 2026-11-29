@@ -4,7 +4,7 @@
  *
  * Eventually, some of the functionality here could be replaced by core features.
  *
- * @package WordPress
+ * @package IW26
  */
 
 if ( ! function_exists( 'iw26_entry_meta' ) ) :
@@ -13,7 +13,7 @@ if ( ! function_exists( 'iw26_entry_meta' ) ) :
 	 *
 	 * Create your own iw26_entry_meta() function to override in a child theme.
 	 *
-	 * @since Twenty Sixteen 1.0
+	 * @since 1.0.0
 	 */
 	function iw26_entry_meta() {
 		// Every post with an author names it, including single posts, where the h-entry is on the body.
@@ -28,17 +28,15 @@ if ( ! function_exists( 'iw26_entry_meta' ) ) :
 			);
 		}
 
-		if ( in_array( get_post_type(), array( 'post', 'attachment', 'page' ) ) ) {
+		if ( in_array( get_post_type(), array( 'post', 'attachment', 'page' ), true ) ) {
 			iw26_entry_date();
 		}
-
 
 		if ( 'page' === get_post_type() ) {
 			echo '<span>';
 			iw26_page_children();
 			echo '</span>';
 		}
-
 
 		if ( 'post' === get_post_type() ) {
 			echo iw26_get_post_kind_label(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in iw26_get_post_kind_label().
@@ -59,7 +57,13 @@ if ( ! function_exists( 'iw26_entry_meta' ) ) :
 
 		if ( ! is_singular() && ! post_password_required() && ( comments_open() || get_comments_number() ) ) {
 			echo '<span class="comments-link">';
-			comments_popup_link( iw26_get_icon( 'comment' ) . sprintf( __( 'Leave a response<span class="screen-reader-text"> on %s</span>', 'iw26' ), get_the_title() ) );
+			comments_popup_link(
+				iw26_get_icon( 'comment' ) . sprintf(
+					/* translators: %s: Post title. */
+					__( 'Leave a response<span class="screen-reader-text"> on %s</span>', 'iw26' ),
+					esc_html( get_the_title() )
+				)
+			);
 			echo '</span>';
 		}
 
@@ -140,8 +144,20 @@ function iw26_attachment_datetime( $post ) {
 }
 
 if ( ! function_exists( 'iw26_date_format' ) ) :
+	/**
+	 * Returns the date format for posts on the current page.
+	 *
+	 * Single posts show the date and time, with the time zone when the post's
+	 * differs from the site's. Date archives show what the archive doesn't already:
+	 * the time on a day archive, the year on an On This Day archive, month and day
+	 * on month, year and week archives.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string A date format for wp_date() or DateTime::format().
+	 */
 	function iw26_date_format() {
-		
+
 		$format = get_option( 'date_format' );
 
 		if ( is_singular( 'post' ) ) {
@@ -153,15 +169,14 @@ if ( ! function_exists( 'iw26_date_format' ) ) :
 					$time_format = $time_format . ' T';
 				}
 			}
-					
+
 			return $format . ' ' . $time_format;
 		}
-		
+
 		// This is only used for date archives.
 		if ( ! is_date() ) {
 			return $format;
 		}
-
 
 		// Plain permalinks express date archives as ?m=YYYYMMDD, which always includes the year.
 		// Tempus Fugit's week-of-year archives (/2020/W19/) keep their year in tempus_year.
@@ -194,69 +209,34 @@ if ( ! function_exists( 'iw26_entry_date' ) ) :
 	 *
 	 * Create your own iw26_entry_date() function to override in a child theme.
 	 *
-	 * @since Twenty Sixteen 1.0
+	 * @since 1.0.0
 	 */
 	function iw26_entry_date() {
 		$post   = get_post();
 		$format = iw26_date_format();
+		$link   = '<span class="posted-on"><span class="screen-reader-text">%1$s </span><a class="u-url" href="%2$s">%3$s%4$s</a></span>';
 		if ( 'attachment' === get_post_type( $post ) ) {
 			$created = iw26_attachment_datetime( $post );
-			if ( $created instanceof DateTimeInterface ) {
-				$time_string = '<time class="published dt-published" datetime="%1$s">%2$s</time>';
-				$time_string = sprintf(
-					$time_string,
-					esc_attr( $created->format( DATE_W3C ) ),
-					$created->format( iw26_date_format() ),
-				);
-				printf(
-					'<span class="posted-on"><span class="screen-reader-text">%1$s </span><a class="u-url" href="%2$s">%3$s</a></span>',
-					_x( 'Taken on', 'Used before date taken.', 'iw26' ),
-					esc_url( get_permalink() ),
-					iw26_get_icon( 'time' ) .
-					$time_string
-				);
+			if ( ! $created instanceof DateTimeInterface ) {
+				return;
 			}
+			$label = esc_html_x( 'Taken on', 'Used before date taken.', 'iw26' );
+			$time  = sprintf( '<time class="published dt-published" datetime="%1$s">%2$s</time>', esc_attr( $created->format( DATE_W3C ) ), esc_html( $created->format( $format ) ) );
 		} elseif ( 'page' === get_post_type( $post ) ) {
-			$modified    = get_post_datetime( $post, 'modified' );
-			$time_string = '<time class="entry-date dt-updated" datetime="%1$s">%2$s</time>';
-
-			$time_string = sprintf(
-				$time_string,
-				esc_attr( $modified->format( DATE_W3C ) ),
-				get_the_modified_date( $format, $post ),
-			);
-			printf(
-				'<span class="posted-on">%1$s<a class="u-url" href="%2$s">%3$s</a></span>',
-				iw26_get_icon( 'time' ),
-				esc_url( get_permalink() ),
-				_x( 'Last Modified: ', 'Used before modified date.', 'iw26' ) .
-				$time_string
-			);
-
+			$modified = get_post_datetime( $post, 'modified' );
+			$label    = esc_html_x( 'Last Modified:', 'Used before modified date.', 'iw26' );
+			$time     = sprintf( '<time class="entry-date dt-updated" datetime="%1$s">%2$s</time>', esc_attr( $modified->format( DATE_W3C ) ), esc_html( get_the_modified_date( $format, $post ) ) );
 		} else {
-			$published   = get_post_datetime( $post, 'date' );
-			$modified    = get_post_datetime( $post, 'modified' );
-			$time_string = '<time class="entry-date published dt-published" datetime="%1$s">%2$s</time>';
-
+			$published = get_post_datetime( $post, 'date' );
+			$modified  = get_post_datetime( $post, 'modified' );
+			$label     = esc_html_x( 'Posted on', 'Used before publish date.', 'iw26' );
+			$time      = sprintf( '<time class="entry-date published dt-published" datetime="%1$s">%2$s</time>', esc_attr( $published->format( DATE_W3C ) ), esc_html( get_the_date( $format, $post ) ) );
 			if ( get_the_time( 'U' ) !== get_the_modified_time( 'U' ) ) {
-				$time_string = '<time class="entry-date published dt-published" datetime="%1$s">%2$s</time><time class="updated dt-updated" datetime="%3$s">%4$s</time>';
+				$time .= sprintf( '<time class="updated dt-updated" datetime="%1$s">%2$s</time>', esc_attr( $modified->format( DATE_W3C ) ), esc_html( get_the_modified_date( $format, $post ) ) );
 			}
-
-			$time_string = sprintf(
-				$time_string,
-				esc_attr( $published->format( DATE_W3C ) ),
-				get_the_date( $format, $post ),
-				esc_attr( $modified->format( DATE_W3C ) ),
-				get_the_modified_date( $format, $post )
-			);
-			printf(
-				'<span class="posted-on"><span class="screen-reader-text">%1$s </span><a class="u-url" href="%2$s">%3$s</a></span>',
-				_x( 'Posted on', 'Used before publish date.', 'iw26' ),
-				esc_url( get_permalink() ),
-				iw26_get_icon( 'time' ) .
-				$time_string
-			);
 		}
+		// Every part is escaped above; the icon is the theme's own SVG.
+		printf( $link, $label, esc_url( get_permalink() ), iw26_get_icon( 'time' ), $time ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 endif;
 
@@ -266,34 +246,21 @@ if ( ! function_exists( 'iw26_entry_taxonomies' ) ) :
 	 *
 	 * Create your own iw26_entry_taxonomies() function to override in a child theme.
 	 *
-	 * @since Twenty Sixteen 1.0
+	 * @since 1.0.0
 	 */
 	function iw26_entry_taxonomies() {
-		// $categories_list = get_the_category_list( _x( ', ', 'Used between list items, there is a space after the comma.', 'iw26' ) );
-		// if ( $categories_list && iw26_categorized_blog() ) {
-		// printf( '<span class="cat-links"><span class="screen-reader-text">%1$s </span>%2$s</span>',
-		// _x( 'Categories', 'Used before category names.', 'iw26' ),
-		// $categories_list
-		// );
-		// }
+		$separator = esc_html_x( ', ', 'Used between list items, there is a space after the comma.', 'iw26' );
 		if ( taxonomy_exists( 'series' ) ) {
-			$series_list = get_the_term_list( get_the_ID(), 'series', iw26_get_icon( 'hierarchy' ), _x( ', ', 'Used between list items, there is a space after the comma.', 'iw26' ) );
-			if ( $series_list ) {
-				printf(
-					'<span class="series-links"><span class="screen-reader-text">%1$s </span>%2$s</span>',
-					_x( 'Series', 'Used before series names.', 'iw26' ),
-					$series_list
-				);
+			$series_list = get_the_term_list( get_the_ID(), 'series', iw26_get_icon( 'hierarchy' ), $separator );
+			if ( $series_list && ! is_wp_error( $series_list ) ) {
+				// get_the_term_list() escapes the term links.
+				printf( '<span class="series-links"><span class="screen-reader-text">%1$s </span>%2$s</span>', esc_html_x( 'Series', 'Used before series names.', 'iw26' ), $series_list ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			}
 		}
-		$tags_list = get_the_tag_list( '', _x( ', ', 'Used between list items, there is a space after the comma.', 'iw26' ) );
-		if ( $tags_list ) {
-			printf(
-				'<span class="tags-links">%1$s<span class="screen-reader-text">%2$s </span>%3$s</span>',
-				iw26_get_icon( 'tag' ),
-				_x( 'Tags', 'Used before tag names.', 'iw26' ),
-				$tags_list
-			);
+		$tags_list = get_the_tag_list( '', $separator );
+		if ( $tags_list && ! is_wp_error( $tags_list ) ) {
+			// get_the_tag_list() escapes the tag links.
+			printf( '<span class="tags-links">%1$s<span class="screen-reader-text">%2$s </span>%3$s</span>', iw26_get_icon( 'tag' ), esc_html_x( 'Tags', 'Used before tag names.', 'iw26' ), $tags_list ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 	}
 endif;
@@ -307,7 +274,7 @@ if ( ! function_exists( 'iw26_post_thumbnail' ) ) :
 	 *
 	 * Create your own iw26_post_thumbnail() function to override in a child theme.
 	 *
-	 * @since Twenty Sixteen 1.0
+	 * @since 1.0.0
 	 */
 	function iw26_post_thumbnail() {
 		if ( post_password_required() || is_attachment() || ! has_post_thumbnail() || iw26_content_has_thumbnail() ) {
@@ -339,7 +306,7 @@ if ( ! function_exists( 'iw26_post_thumbnail' ) ) :
 	</a>
 
 		<?php
-	endif; // End is_singular()
+	endif; // End is_singular().
 	}
 endif;
 
@@ -351,18 +318,16 @@ if ( ! function_exists( 'iw26_excerpt' ) ) :
 	 *
 	 * Create your own iw26_excerpt() function to override in a child theme.
 	 *
-	 * @since Twenty Sixteen 1.0
+	 * @since 1.0.0
 	 *
-	 * @param string $class Optional. Class string of the div element. Defaults to 'entry-summary'.
+	 * @param string $css_class Optional. Class string of the div element. Defaults to 'entry-summary'.
 	 */
-	function iw26_excerpt( $class = 'entry-summary' ) {
-		$class = esc_attr( $class );
-
+	function iw26_excerpt( $css_class = 'entry-summary' ) {
 		if ( has_excerpt() || is_search() ) :
 			?>
-			<div class="<?php echo $class; ?>">
+			<div class="<?php echo esc_attr( $css_class ); ?>">
 				<?php the_excerpt(); ?>
-			</div><!-- .<?php echo $class; ?> -->
+			</div><!-- .<?php echo esc_html( $css_class ); ?> -->
 			<?php
 		endif;
 	}
@@ -375,7 +340,7 @@ if ( ! function_exists( 'iw26_excerpt_more' ) && ! is_admin() ) :
 	 *
 	 * Create your own iw26_excerpt_more() function to override in a child theme.
 	 *
-	 * @since Twenty Sixteen 1.0
+	 * @since 1.0.0
 	 *
 	 * @return string 'Continue reading' link prepended with an ellipsis.
 	 */
@@ -397,12 +362,13 @@ if ( ! function_exists( 'iw26_categorized_blog' ) ) :
 	 *
 	 * Create your own iw26_categorized_blog() function to override in a child theme.
 	 *
-	 * @since Twenty Sixteen 1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool True if there is more than one category, false otherwise.
 	 */
 	function iw26_categorized_blog() {
-		if ( false === ( $all_the_cool_cats = get_transient( 'iw26_categories' ) ) ) {
+		$all_the_cool_cats = get_transient( 'iw26_categories' );
+		if ( false === $all_the_cool_cats ) {
 			// Create an array of all the categories that are attached to posts.
 			$all_the_cool_cats = get_categories(
 				array(
@@ -431,7 +397,7 @@ endif;
 /**
  * Flushes out the transients used in iw26_categorized_blog().
  *
- * @since Twenty Sixteen 1.0
+ * @since 1.0.0
  */
 function iw26_category_transient_flusher() {
 	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
@@ -449,27 +415,36 @@ if ( ! function_exists( 'iw26_the_custom_logo' ) ) :
 	 *
 	 * Does nothing if the custom logo is not available.
 	 *
-	 * @since Twenty Sixteen 1.2
+	 * @since 1.0.0
 	 */
 	function iw26_the_custom_logo() {
 		the_custom_logo();
 	}
 endif;
 
+/**
+ * Displays breadcrumbs for the current page: its ancestors, then the page itself as u-url.
+ *
+ * @since 1.0.0
+ *
+ * @return void
+ */
 function iw26_page_permalink() {
-	$ancestors = get_ancestors( get_the_ID(), 'page', 'post_type' );
-	if ( empty( $ancestors ) ) {
-		array();
+	$return = array();
+	foreach ( array_reverse( get_ancestors( get_the_ID(), 'page', 'post_type' ) ) as $ancestor ) {
+		$return[] = sprintf( '<a href="%1$s" rel="up">%2$s</a>', esc_url( get_permalink( $ancestor ) ), esc_html( get_the_title( $ancestor ) ) );
 	}
-	$ancestors = array_reverse( $ancestors );
-	$return    = array();
-	foreach ( $ancestors as $ancestor ) {
-		$return[] = sprintf( '<a href="%1$s" rel="up">%2$s</a>', esc_url( get_permalink( $ancestor ) ), get_the_title( $ancestor ) );
-	}
-	$return[] = sprintf( '<a class="u-url" href="%1$s">%2$s</a>', esc_url( get_permalink() ), get_the_title() );
-	echo '<ul class="breadcrumbs"><li>' . implode( '</li><li>' . iw26_get_icon( 'next' ) . ' ', $return ) . '</li></ul>';
+	$return[] = sprintf( '<a class="u-url" href="%1$s">%2$s</a>', esc_url( get_permalink() ), esc_html( get_the_title() ) );
+	echo '<ul class="breadcrumbs"><li>' . implode( '</li><li>' . iw26_get_icon( 'next' ) . ' ', $return ) . '</li></ul>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
 }
 
+/**
+ * Displays links to the current page's child pages.
+ *
+ * @since 1.0.0
+ *
+ * @return void
+ */
 function iw26_page_children() {
 	$children = get_posts(
 		array(
@@ -486,11 +461,22 @@ function iw26_page_children() {
 	}
 	$return = array();
 	foreach ( $children as $child ) {
-		$return[] = sprintf( '<a href="%1$s" rel="down">%2$s</a>', get_permalink( $child ), get_the_title( $child ) );
+		$return[] = sprintf( '<a href="%1$s" rel="down">%2$s</a>', esc_url( get_permalink( $child ) ), esc_html( get_the_title( $child ) ) );
 	}
-	echo '<ul class="page-children"><li>' . iw26_get_icon( 'fastforward' ) . implode( '</li><li>' . iw26_get_icon( 'fastforward' ), $return ) . '</li></ul>';
+	echo '<ul class="page-children"><li>' . iw26_get_icon( 'fastforward' ) . implode( '</li><li>' . iw26_get_icon( 'fastforward' ), $return ) . '</li></ul>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
 }
 
+/**
+ * Returns a link to a post, with its title, or a stand-in for posts without one.
+ *
+ * Untitled posts use their excerpt, their trimmed content or their date. With Post
+ * Kinds, the kind's citation or name is used, after the kind's prefix.
+ *
+ * @since 1.0.0
+ *
+ * @param int|WP_Post|null $post Optional. Post ID or object. Defaults to the current post.
+ * @return string Link HTML.
+ */
 function iw26_post_link( $post = null ) {
 	$post = get_post( $post );
 	if ( ! empty( $post->post_title ) ) {
@@ -519,11 +505,19 @@ function iw26_post_link( $post = null ) {
 			$title = $content;
 		}
 		$title = trim( Kind_Taxonomy::get_before_kind( $kind ) . $title );
-	} 
-	return trim( sprintf( '<a href="%1$s" class="p-name" rel="bookmark">%2$s</a>', get_the_permalink( $post ), $title ) );
+	}
+	return trim( sprintf( '<a href="%1$s" class="p-name" rel="bookmark">%2$s</a>', esc_url( get_the_permalink( $post ) ), wp_kses_post( $title ) ) );
 }
 
-function iw26_archive_title( $title, $original_title, $prefix ) {
+/**
+ * Adds an icon for the kind of archive before its title.
+ *
+ * @since 1.0.0
+ *
+ * @param string $title Archive title.
+ * @return string
+ */
+function iw26_archive_title( $title ) {
 	if ( get_query_var( 'kind_photos' ) ) {
 		return iw26_get_icon( 'image' ) . $title;
 	} elseif ( iw26_is_week_archive() ) {
@@ -547,8 +541,69 @@ function iw26_archive_title( $title, $original_title, $prefix ) {
 		return iw26_get_icon( 'location' ) . $title;
 	}
 	return $title;
-		
 }
 
-add_filter( 'get_the_archive_title', 'iw26_archive_title', 11, 3 );
+add_filter( 'get_the_archive_title', 'iw26_archive_title', 11 );
 
+
+/**
+ * Displays the links to the previous and next posts.
+ *
+ * An attachment links to the post it was published in. A post in a series moves
+ * within the series, a post with a kind (Post Kinds) within its kind, and any other
+ * post through all posts.
+ *
+ * @since 1.0.0
+ *
+ * @return void
+ */
+function iw26_the_post_navigation() {
+	if ( is_singular( 'attachment' ) ) {
+		the_post_navigation(
+			array(
+				/* translators: %title: Title of the post the attachment was published in. */
+				'prev_text' => _x( '<span class="meta-nav">Published in</span><span class="post-title">%title</span>', 'Parent post link', 'iw26' ),
+			)
+		);
+		return;
+	}
+	if ( ! is_singular( 'post' ) ) {
+		return;
+	}
+
+	$args   = array();
+	$series = get_the_terms( get_the_ID(), 'series' );
+	$kind   = function_exists( 'get_post_kind' ) ? get_post_kind( get_post() ) : '';
+	if ( ! empty( $series ) && ! is_wp_error( $series ) ) {
+		$name = iw26_get_single_post_term_name( 'series' );
+		/* translators: %s: Series name. */
+		$next = sprintf( __( 'Next in %s Series', 'iw26' ), $name );
+		/* translators: %s: Series name. */
+		$previous             = sprintf( __( 'Previous in %s Series', 'iw26' ), $name );
+		$next_reader          = __( 'Next post in Series:', 'iw26' );
+		$previous_reader      = __( 'Previous post in Series:', 'iw26' );
+		$args['in_same_term'] = true;
+		$args['taxonomy']     = 'series';
+	} elseif ( $kind ) {
+		/* translators: %s: Post kind, such as Note. */
+		$next = sprintf( __( 'Next %s', 'iw26' ), $kind );
+		/* translators: %s: Post kind, such as Note. */
+		$previous = sprintf( __( 'Previous %s', 'iw26' ), $kind );
+		/* translators: %s: Post kind, such as Note. */
+		$next_reader = sprintf( __( 'Next %s:', 'iw26' ), $kind );
+		/* translators: %s: Post kind, such as Note. */
+		$previous_reader      = sprintf( __( 'Previous %s:', 'iw26' ), $kind );
+		$args['in_same_term'] = true;
+		$args['taxonomy']     = 'kind';
+	} else {
+		$next            = __( 'Next', 'iw26' );
+		$previous        = __( 'Previous', 'iw26' );
+		$next_reader     = __( 'Next post:', 'iw26' );
+		$previous_reader = __( 'Previous post:', 'iw26' );
+	}
+
+	$link              = '<span class="meta-nav" aria-hidden="true">%1$s</span> <span class="screen-reader-text">%2$s</span> <span class="post-title">%%title</span>';
+	$args['next_text'] = sprintf( $link, esc_html( $next ), esc_html( $next_reader ) );
+	$args['prev_text'] = sprintf( $link, esc_html( $previous ), esc_html( $previous_reader ) );
+	the_post_navigation( $args );
+}

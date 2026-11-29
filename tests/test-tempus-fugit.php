@@ -77,7 +77,7 @@ class Test_IW26_Tempus_Fugit extends WP_UnitTestCase {
 		$this->go_to( tempus_get_post_week_link( $this->posts['2020-05-04'] ) );
 		$this->assertTrue( iw26_is_week_archive() );
 		$this->assertSame( 'M d', iw26_date_format() );
-		$this->assertStringStartsWith( iw26_get_icon( 'week' ), iw26_archive_title( 'T', 'T', '' ) );
+		$this->assertStringStartsWith( iw26_get_icon( 'week' ), iw26_archive_title( 'T' ) );
 		$this->assertStringContainsString( 'rel="prev"', $this->render_archive() );
 	}
 
@@ -107,7 +107,7 @@ class Test_IW26_Tempus_Fugit extends WP_UnitTestCase {
 		$this->assertTrue( is_day() );
 		$this->assertEmpty( get_query_var( 'year' ) );
 		$this->assertSame( 'Y', iw26_date_format() );
-		$this->assertStringStartsWith( iw26_get_icon( 'day' ), iw26_archive_title( 'T', 'T', '' ) );
+		$this->assertStringStartsWith( iw26_get_icon( 'day' ), iw26_archive_title( 'T' ) );
 	}
 
 	/**
@@ -129,7 +129,7 @@ class Test_IW26_Tempus_Fugit extends WP_UnitTestCase {
 		$this->go_to( home_url( '/thisweek/19/' ) );
 		$this->assertTrue( iw26_is_week_archive() );
 		$this->assertSame( 'F j, Y', iw26_date_format() );
-		$this->assertStringStartsWith( iw26_get_icon( 'week' ), iw26_archive_title( 'T', 'T', '' ) );
+		$this->assertStringStartsWith( iw26_get_icon( 'week' ), iw26_archive_title( 'T' ) );
 	}
 
 	/**

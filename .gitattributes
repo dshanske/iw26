@@ -1,0 +1,13 @@
+# Development files, left out of release archives (git archive, GitHub release zips).
+/.github export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.svnignore export-ignore
+/bin export-ignore
+/tests export-ignore
+/phpunit.xml.dist export-ignore
+/phpcs.xml export-ignore
+/composer.json export-ignore
+/composer.lock export-ignore
+/CLAUDE.md export-ignore
+/readme.md export-ignore
