@@ -21,6 +21,8 @@ All tooling is Composer/PHP; there is no npm. Run `composer install` first (`ven
 - Code must pass phpcs with no errors or warnings. Every function and file has a docblock (`@package IW26`, `@since 1.0.0` for existing code). Theme helpers that return already-escaped HTML are listed under `customAutoEscapedFunctions` in `phpcs.xml`; templates print icons with `iw26_the_icon()` so CPCS, which doesn't know that list, passes too.
 - Build tools need PHP 8.1+ (scssphp 2), so `composer.json` pins `config.platform.php` to 8.1. The theme itself supports PHP 7.4.
 
+Prefer HTML5 and CSS over JavaScript (semantic elements, native lazy loading, CSS grid and flexbox, `:hover`/`:focus-within`, `@media (hover: none)`). Where JavaScript is unavoidable, use plain JavaScript, as little as possible: no jQuery or libraries. (`js/functions.js` and `js/keyboard-image-navigation.js` still depend on jQuery.)
+
 Every helper function needs a PHPUnit test in `tests/test-*.php`. Tests for known bugs are marked incomplete with the issue number.
 
 `readme.txt` and `readme.md` are maintained separately; keep them in sync by hand.
@@ -42,6 +44,8 @@ Every helper function needs a PHPUnit test in `tests/test-*.php`. Tests for know
 **Microformats root.** Lists of posts put `h-feed hfeed` on `<body>`. Single posts and attachments put `h-entry hentry` on `<main>` (`iw26_get_main_class()`), venues `h-card`: `<main>` holds the post, its comments and navigation but not the sidebar, whose widgets would otherwise parse as properties. Single pages and a static front page link to the main feed with `<link rel="alternate" type="text/mf2+html">` (`iw26_feed_header()`, `iw26_get_h_feed_url()`) for h-feed discovery. `tests/test-mf2.php` renders templates and checks the parsed structure with php-mf2; extend it with any markup change.
 
 **Sidebar.** `iw26_has_sidebar()` decides whether the sidebar shows: never without widgets or on pages other than the front page; on single posts, per the Customizer's "Sidebar on single posts" setting (`iw26_single_sidebar`: show, hide on articles, hide). The `no-sidebar` body class (which widens the layout) and `sidebar.php` both use it; filter `iw26_has_sidebar`.
+
+**Photo grids.** `iw26_the_photo_grid()` renders Post Kinds' photo archives as justified rows (each `li` carries `--ratio`; CSS only). `/kind/photo/` (`taxonomy-kind-photo.php`, mode `post`): an h-feed of h-entry, one photo per post as its u-photo. `/photos/` (`kind-photos.php`, mode `all`): a photo feed, an h-feed of h-item, one per photo, with u-photo, u-url to its post, p-name, dt-published and p-location. Tiles pass `kind-photo-thumbnail` so Post Kinds doesn't add its own u-photo.
 
 **Comments.** `IW26_Comment_Walker` (`inc/class-iw26-comment-walker.php`) is set on `wp_list_comments_args` at priority 10, after the Webmention plugin sets its walker at 5. It extends `\Webmention\Comment_Walker` when that plugin is active (the parent class is chosen when the file loads), leaves comments with `protocol` meta `webmention` to it, and marks up all other comments as `h-cite p-comment`. `iw26_get_comments_count()` leaves out reactions the plugin shows separately as facepiles.
 

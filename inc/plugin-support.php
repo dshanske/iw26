@@ -334,28 +334,213 @@ function iw26_is_week_archive() {
 }
 
 /**
- * Displays the photos of the posts in the current query as a grid (Post Kinds' photo archives).
- *
- * Each photo is an h-entry linking to its post, with the image as its u-photo.
+ * Returns the IDs of a post's photos (Post Kinds).
  *
  * @since 1.0.0
  *
+ * @param int|WP_Post|null $post Optional. Post ID or object. Defaults to the current post.
+ * @return int[] Attachment IDs.
+ */
+function iw26_get_post_photos( $post = null ) {
+	$post = get_post( $post );
+	if ( ! $post || ! class_exists( 'Kind_Post' ) ) {
+		return array();
+	}
+	return array_map( 'intval', (array) ( new Kind_Post( $post->ID ) )->get_photo( false ) );
+}
+
+/**
+ * Returns the alternative text for a photo: its alt text, else its caption, else its title.
+ *
+ * @since 1.0.0
+ *
+ * @param int $attachment_id Attachment ID.
+ * @return string Plain text.
+ */
+function iw26_get_photo_alt( $attachment_id ) {
+	$alt = trim( (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) );
+	if ( '' === $alt ) {
+		$alt = trim( wp_strip_all_tags( (string) wp_get_attachment_caption( $attachment_id ) ) );
+	}
+	if ( '' === $alt ) {
+		$alt = trim( wp_strip_all_tags( get_the_title( $attachment_id ) ) );
+	}
+	return $alt;
+}
+
+/**
+ * Returns a photo's aspect ratio (width / height), for laying out the photo grid.
+ *
+ * Kept between 0.5 and 2.5, so a panorama or a very tall photo doesn't take over a row.
+ *
+ * @since 1.0.0
+ *
+ * @param int $attachment_id Attachment ID.
+ * @return float
+ */
+function iw26_get_photo_ratio( $attachment_id ) {
+	$meta = wp_get_attachment_metadata( $attachment_id );
+	if ( empty( $meta['width'] ) || empty( $meta['height'] ) ) {
+		return 1.0;
+	}
+	return round( max( 0.5, min( 2.5, $meta['width'] / $meta['height'] ) ), 4 );
+}
+
+/**
+ * Returns the opening tag of a photo grid list item, with the photo's aspect ratio for the layout.
+ *
+ * @since 1.0.0
+ *
+ * @param int    $attachment_id Attachment ID of the photo.
+ * @param string $mf2_class     The item's root class, 'h-entry' or 'h-item'.
+ * @return string HTML.
+ */
+function iw26_get_photo_grid_item_tag( $attachment_id, $mf2_class ) {
+	return sprintf( '<li class="%1$s" style="--ratio: %2$s">', esc_attr( $mf2_class ), esc_attr( (string) iw26_get_photo_ratio( $attachment_id ) ) );
+}
+
+/**
+ * Returns the caption shown on a photo grid tile: the post's title or a short summary,
+ * its date and, with Simple Location, its location.
+ *
+ * The date is dt-published and the location p-location, of the post's h-entry
+ * ('entry') or the photo's h-item ('item'). In an h-entry, a post without a title
+ * shows its summary as p-summary rather than a name, so parsers don't imply a name
+ * from the caption; in an h-item, the title or summary is the photo's p-name.
+ *
+ * @since 1.0.0
+ *
+ * @param int|WP_Post $post Post ID or object.
+ * @param string      $mf2  'entry' or 'item'.
+ * @return string HTML.
+ */
+function iw26_get_photo_caption( $post, $mf2 ) {
+	$post  = get_post( $post );
+	$entry = ( 'entry' === $mf2 );
+	if ( iw26_post_has_title( $post ) ) {
+		$text = sprintf( '<strong class="photogrid-title p-name">%s</strong>', esc_html( get_the_title( $post ) ) );
+	} else {
+		$summary = has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_trim_words( wp_strip_all_tags( $post->post_content ), 12 );
+		$text    = $summary ? sprintf( '<span class="photogrid-summary %1$s">%2$s</span>', $entry ? 'p-summary' : 'p-name', esc_html( $summary ) ) : '';
+	}
+	$date     = sprintf(
+		'<time class="photogrid-date dt-published" datetime="%1$s">%2$s</time>',
+		esc_attr( get_the_date( DATE_W3C, $post ) ),
+		esc_html( get_the_date( '', $post ) )
+	);
+	$location = '';
+	if ( function_exists( 'get_post_location' ) ) {
+		$location = (string) get_post_location(
+			$post,
+			array(
+				'weather'      => false,
+				'altitude'     => false,
+				'icon'         => false,
+				'link'         => false,
+				'wrapper-type' => 'span',
+			)
+		);
+	}
+	return $text . $date . $location;
+}
+
+/**
+ * Returns one photo grid tile: a figure with the photo, linked to its post, and a caption.
+ *
+ * The photo is the u-photo and the link the u-url, of the post's h-entry ('entry') or
+ * of the photo's own h-item ('item').
+ *
+ * @since 1.0.0
+ *
+ * @param int     $attachment_id Attachment ID of the photo.
+ * @param WP_Post $post          The post the photo belongs to.
+ * @param string  $mf2           'entry' or 'item'.
+ * @return string HTML.
+ */
+function iw26_get_photo_tile( $attachment_id, $post, $mf2 ) {
+	$image = wp_get_attachment_image(
+		$attachment_id,
+		'medium_large',
+		false,
+		array(
+			// kind-photo-thumbnail stops Post Kinds adding its own u-photo to the image.
+			'class'   => 'u-photo kind-photo-thumbnail',
+			'alt'     => iw26_get_photo_alt( $attachment_id ),
+			'loading' => 'lazy',
+			// Rows hold about four photos, or two on small screens.
+			'sizes'   => '(max-width: 709px) 50vw, (max-width: 1362px) 33vw, 450px',
+		)
+	);
+	if ( ! $image ) {
+		return '';
+	}
+	return sprintf(
+		'<figure class="photogrid-item"><a class="photogrid-link u-url" href="%1$s">%2$s</a><figcaption>%3$s</figcaption></figure>',
+		esc_url( get_permalink( $post ) ),
+		$image,
+		iw26_get_photo_caption( $post, $mf2 )
+	);
+}
+
+/**
+ * Displays the posts in the current query as a grid of photos (Post Kinds' photo archives).
+ *
+ * With 'post' (the photo kind archive), each post is an h-entry showing its photo, as
+ * photo posts have one, and the photo is its u-photo: the post's primary content.
+ * With 'all' (the archive of every photo on the site), the page is a photo feed: each
+ * photo is an h-item with its u-photo, linking to the post it came from, rather than
+ * an h-entry, as the photos aren't necessarily their posts' primary content.
+ *
+ * @since 1.0.0
+ *
+ * @param string $mode Optional. 'post' (default) or 'all'.
  * @return void
  */
-function iw26_the_photo_grid() {
-	echo '<div class="photogrid"><ul>';
+function iw26_the_photo_grid( $mode = 'post' ) {
+	echo '<ul class="photogrid">';
 	while ( have_posts() ) {
 		the_post();
-		$photos = class_exists( 'Kind_Post' ) ? ( new Kind_Post( get_the_ID() ) )->get_photo( false ) : false;
-		foreach ( (array) $photos as $photo ) {
-			printf(
-				'<li class="h-entry"><a class="u-url" href="%1$s"><img class="u-photo" src="%2$s" srcset="%3$s" alt="%4$s" /></a></li>',
-				esc_url( get_permalink() ),
-				esc_url( (string) wp_get_attachment_image_url( $photo ) ),
-				esc_attr( (string) wp_get_attachment_image_srcset( $photo ) ),
-				esc_attr( wp_strip_all_tags( get_the_excerpt( $photo ) ) )
-			);
+		$post   = get_post();
+		$photos = iw26_get_post_photos( $post );
+		if ( ! $photos ) {
+			continue;
 		}
+		if ( 'all' !== $mode ) {
+			$photos = array_slice( $photos, 0, 1 );
+		}
+		if ( 'all' === $mode ) {
+			foreach ( $photos as $photo ) {
+				echo iw26_get_photo_grid_item_tag( $photo, 'h-item' ) . iw26_get_photo_tile( $photo, $post, 'item' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helpers.
+			}
+			continue;
+		}
+		echo iw26_get_photo_grid_item_tag( $photos[0], 'h-entry' ) . iw26_get_photo_tile( $photos[0], $post, 'entry' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helpers.
 	}
-	echo '</ul></div>';
+	echo '</ul>';
 }
+
+/**
+ * Titles Post Kinds' archive of every photo "Photos", or "Photos: <date>" for a year or month.
+ *
+ * @since 1.0.0
+ *
+ * @param string $title Archive title.
+ * @return string
+ */
+function iw26_photos_archive_title( $title ) {
+	if ( ! get_query_var( 'kind_photos' ) ) {
+		return $title;
+	}
+	$year  = (int) get_query_var( 'year' );
+	$month = (int) get_query_var( 'monthnum' );
+	if ( $year && $month ) {
+		/* translators: %s: Month and year, such as November 2026. */
+		return sprintf( __( 'Photos: %s', 'iw26' ), date_i18n( _x( 'F Y', 'monthly archives date format', 'iw26' ), gmmktime( 0, 0, 0, $month, 1, $year ) ) );
+	}
+	if ( $year ) {
+		/* translators: %s: Year. */
+		return sprintf( __( 'Photos: %s', 'iw26' ), $year );
+	}
+	return __( 'Photos', 'iw26' );
+}
+add_filter( 'get_the_archive_title', 'iw26_photos_archive_title' );

@@ -38,7 +38,7 @@ add_filter( 'body_class', 'iw26_body_classes' );
 /**
  * Whether the current page shows the sidebar.
  *
- * Never without widgets, nor on pages other than the front page. On single posts it
+ * Never without widgets, on photo archives, or on pages other than the front page. On single posts it
  * follows the "Sidebar on single posts" Customizer setting: shown, hidden on
  * articles (posts that show a title; with Post Kinds, kinds such as article and
  * event), or hidden.
@@ -49,7 +49,10 @@ add_filter( 'body_class', 'iw26_body_classes' );
  */
 function iw26_has_sidebar() {
 	$has_sidebar = is_active_sidebar( 'sidebar-1' );
-	if ( $has_sidebar && is_page() && ! is_front_page() ) {
+	if ( $has_sidebar && ( get_query_var( 'kind_photos' ) || is_tax( 'kind', 'photo' ) ) ) {
+		// Photo grids use the full width.
+		$has_sidebar = false;
+	} elseif ( $has_sidebar && is_page() && ! is_front_page() ) {
 		$has_sidebar = false;
 	} elseif ( $has_sidebar && is_singular( 'post' ) ) {
 		$setting     = get_theme_mod( 'iw26_single_sidebar', 'show' );
