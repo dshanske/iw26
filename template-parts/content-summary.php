@@ -19,12 +19,7 @@
 	} else {
 		if ( function_exists( 'kind_get_the_link' ) ) {
 			echo kind_get_the_link( null, array( 'u-url', 'p-summary' ), 'dt-published' );
-			$args = array(
-				'text'             => false,
-				'icons'            => false,
-				'show_text_before' => false,
-			);
-			echo get_syndication_links( get_the_ID(), $args );
+			iw26_syndication_links( null, array( 'icons' => false ) );
 		} else {
 			echo iw26_post_link();
 		}

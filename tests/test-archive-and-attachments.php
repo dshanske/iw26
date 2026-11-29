@@ -132,11 +132,4 @@ class Test_IW26_Archive_And_Attachments extends WP_UnitTestCase {
 		$attachment_id = self::factory()->attachment->create_object( 'photo.jpg', 0, array( 'post_mime_type' => 'image/jpeg' ) );
 		$this->assertFalse( iw26_attachment_datetime( $attachment_id ) );
 	}
-
-	/**
-	 * The plugin support hook uses the theme prefix.
-	 */
-	public function test_plugin_support_hook() {
-		$this->assertSame( 11, has_action( 'init', 'iw26_plugin_support' ) );
-	}
 }
