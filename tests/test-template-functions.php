@@ -23,14 +23,24 @@ class Test_IW26_Template_Functions extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Single posts are marked as h-entry on the body.
+	 * On single posts the h-entry is <main>, not the body, so the sidebar stays out of it.
 	 */
-	public function test_body_classes_single_post() {
+	public function test_single_post_h_entry_is_main() {
 		$this->go_to( get_permalink( self::factory()->post->create() ) );
 		$classes = iw26_body_classes( array() );
-		$this->assertContains( 'h-entry', $classes );
-		$this->assertContains( 'hentry', $classes );
+		$this->assertNotContains( 'h-entry', $classes );
 		$this->assertNotContains( 'h-feed', $classes );
+		$this->assertSame( 'site-main h-entry hentry', iw26_get_main_class() );
+	}
+
+	/**
+	 * Pages and archives have a plain <main>.
+	 */
+	public function test_main_class_elsewhere() {
+		$this->go_to( get_permalink( self::factory()->post->create( array( 'post_type' => 'page' ) ) ) );
+		$this->assertSame( 'site-main', iw26_get_main_class() );
+		$this->go_to( home_url( '/' ) );
+		$this->assertSame( 'site-main', iw26_get_main_class() );
 	}
 
 	/**

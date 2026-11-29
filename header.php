@@ -29,8 +29,12 @@
 				<div class="site-branding">
 					<?php iw26_the_custom_logo(); ?>
 
-					<?php if ( is_front_page() || is_home() ) : ?>
-						<h1 class="site-title p-name"><a class="u-url" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?></a></h1>
+					<?php if ( is_home() ) : ?>
+						<?php // The main list of posts: the site title and the feed's URL name the body's h-feed. ?>
+						<h1 class="site-title p-name"><a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?></a></h1>
+						<data class="u-url" value="<?php echo esc_url( iw26_get_h_feed_url() ); ?>"></data>
+					<?php elseif ( is_front_page() ) : ?>
+						<h1 class="site-title"><a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?></a></h1>
 					<?php else : ?>
 						<p class="site-title"><a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?></a></p>
 						<?php
