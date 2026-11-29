@@ -23,23 +23,38 @@ function iw26_body_classes( $classes ) {
 	if ( ! is_active_sidebar( 'sidebar-1' ) ) {
 		$classes[] = 'no-sidebar';
 	}
-	// Adds a class of hfeed to non-singular pages.
+	// Lists of posts are an h-feed. On single posts and venues the root microformat is on
+	// <main> instead (see iw26_get_main_class()), so the sidebar stays out of it.
 	if ( ! is_singular() ) {
 		$classes[] = 'hfeed';
 		$classes[] = 'h-feed';
-	} else {
-		if ( 'venue' === get_post_type() ) {
-			$classes[] = 'h-card';
-		} elseif ( 'page' !== get_post_type() ) {
-			$classes[] = 'hentry';
-			$classes[] = 'h-entry';
-		} elseif ( 'page' === get_post_type() && ! is_front_page() ) {
-			$classes[] = 'no-sidebar';
-		}
+	} elseif ( 'page' === get_post_type() && ! is_front_page() ) {
+		$classes[] = 'no-sidebar';
 	}
 	return $classes;
 }
 add_filter( 'body_class', 'iw26_body_classes' );
+
+/**
+ * Returns the classes for the <main> element.
+ *
+ * On a single post or attachment, <main> is the h-entry: it holds the post, its
+ * comments and its navigation, but not the sidebar, whose widgets (such as an
+ * author h-card) would otherwise be parsed as properties of the post. On a venue
+ * it is the venue's h-card.
+ *
+ * @return string Space-separated classes.
+ */
+function iw26_get_main_class() {
+	$classes = array( 'site-main' );
+	if ( is_singular( 'venue' ) ) {
+		$classes[] = 'h-card';
+	} elseif ( is_singular() && ! is_page() ) {
+		$classes[] = 'h-entry';
+		$classes[] = 'hentry';
+	}
+	return implode( ' ', $classes );
+}
 
 /**
  * Adds custom classes to the array of body classes.
@@ -76,16 +91,35 @@ function iw26_pingback_header() {
 add_action( 'wp_head', 'iw26_pingback_header' );
 
 /**
- * Adds a rel-feed if the main page is not a list of posts
+ * Returns the URL of the site's main h-feed: the posts page, or the home page when it lists posts.
+ *
+ * @return string
+ */
+function iw26_get_h_feed_url() {
+	$posts_page = (int) get_option( 'page_for_posts', 0 );
+	if ( 'page' === get_option( 'show_on_front' ) && $posts_page ) {
+		return (string) get_permalink( $posts_page );
+	}
+	return home_url( '/' );
+}
+
+/**
+ * Points to the site's h-feed from pages that aren't one, for h-feed discovery.
+ *
+ * Consumers given a URL look for rel="alternate" links of type text/mf2+html and a
+ * top-level h-feed at their URL (https://microformats.org/wiki/h-feed#Discovery).
+ * Lists of posts are an h-feed themselves; single posts, pages and a static front
+ * page link to the main one. Post Kinds' firehose view links to itself.
+ *
+ * @return void
  */
 function iw26_feed_header() {
-	if ( is_front_page() && 0 !== (int) get_option( 'page_for_posts', 0 ) ) {
-		printf( '<link rel="alternate" type="text/mf2+html" href="%1$s" title="%2$s" />' . PHP_EOL, esc_url( get_post_type_archive_link( 'post' ) ), __( 'H-Feed', 'iw26' ) );
-	}
+	$link = '<link rel="alternate" type="text/mf2+html" href="%1$s" title="%2$s" />' . PHP_EOL;
 	if ( get_query_var( 'kind_firehose' ) ) {
-		printf( '<link rel="alternate" type="text/mf2+html" href="%1$s" title="%2$s" />' . PHP_EOL, esc_url( get_self_link() ), __( 'H-Feed', 'iw26' ) );
+		printf( $link, esc_url( get_self_link() ), esc_attr( get_bloginfo( 'name' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	} elseif ( is_singular() ) {
+		printf( $link, esc_url( iw26_get_h_feed_url() ), esc_attr( get_bloginfo( 'name' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
-
 }
 add_action( 'wp_head', 'iw26_feed_header' );
 
