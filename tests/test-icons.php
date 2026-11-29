@@ -66,7 +66,6 @@ class Test_IW26_Icons extends WP_UnitTestCase {
 	 * The icon contains exactly one closing svg tag.
 	 */
 	public function test_get_icon_balanced_svg() {
-		$this->markTestIncomplete( 'iw26_get_icon() adds a stray </svg>; fixed in #16.' );
 		$icon = iw26_get_icon( 'week' );
 		$this->assertSame( substr_count( $icon, '<svg' ), substr_count( $icon, '</svg>' ) );
 	}

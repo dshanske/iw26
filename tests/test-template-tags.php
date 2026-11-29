@@ -61,7 +61,6 @@ class Test_IW26_Template_Tags extends WP_UnitTestCase {
 	 * Day archives show the time with plain permalinks too (?m=YYYYMMDD).
 	 */
 	public function test_date_format_day_archive_plain_permalinks() {
-		$this->markTestIncomplete( 'With plain permalinks the year query var is empty, so day archives are treated as On This Day; fixed in #16.' );
 		self::factory()->post->create( array( 'post_date' => '2020-05-04 10:00:00' ) );
 		$this->go_to( get_day_link( 2020, 5, 4 ) );
 		$this->assertSame( 'g:i a', iw26_date_format() );
@@ -108,6 +107,15 @@ class Test_IW26_Template_Tags extends WP_UnitTestCase {
 		$this->assertSame( iw26_get_icon( 'category' ) . 'T', iw26_archive_title( 'T', 'T', '' ) );
 		$this->go_to( get_author_posts_url( $user_id ) );
 		$this->assertSame( iw26_get_icon( 'user' ) . 'T', iw26_archive_title( 'T', 'T', '' ) );
+	}
+
+	/**
+	 * The Post Kinds photos archive gets the image icon.
+	 */
+	public function test_archive_title_kind_photos() {
+		set_query_var( 'kind_photos', '1' );
+		$this->assertSame( iw26_get_icon( 'image' ) . 'T', iw26_archive_title( 'T', 'T', '' ) );
+		set_query_var( 'kind_photos', '' );
 	}
 
 	/**

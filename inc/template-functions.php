@@ -169,41 +169,72 @@ function iw26_the_excerpt( $content ) {
 add_filter( 'the_excerpt', 'iw26_the_excerpt', 1 );
 
 
-function get_the_archive_thumbnail_url() {
-	$image_id = null;
-	if ( is_tax() || is_category() || is_tag() ) {
-		$term     = get_queried_object();
-		$image_id = get_term_meta( $term->term_id, 'image', true );
+/**
+ * Returns the attachment ID of the image set for the current term archive.
+ *
+ * Reads the term's `image` meta on category, tag and custom taxonomy archives.
+ *
+ * @return int Attachment ID, or 0 if there is none.
+ */
+function iw26_get_archive_thumbnail_id() {
+	if ( ! ( is_tax() || is_category() || is_tag() ) ) {
+		return 0;
 	}
-	if ( $image_id ) {
-		return wp_get_attachment_image_url( $image_id, 'thumbnail', true );
+	$term = get_queried_object();
+	if ( ! $term instanceof WP_Term ) {
+		return 0;
 	}
+	return (int) get_term_meta( $term->term_id, 'image', true );
 }
 
-function get_the_archive_thumbnail() {
-	$image_id = null;
-	if ( is_tax() || is_category() || is_tag() ) {
-		$term     = get_queried_object();
-		$image_id = get_term_meta( $term->term_id, 'image', true );
+/**
+ * Returns the URL of the thumbnail-size image for the current term archive.
+ *
+ * @return string|false Image URL, or false if there is none.
+ */
+function iw26_get_archive_thumbnail_url() {
+	$image_id = iw26_get_archive_thumbnail_id();
+	if ( ! $image_id ) {
+		return false;
 	}
-
-	if ( $image_id ) {
-		return wp_get_attachment_image( $image_id, 'thumbnail', true );
-	}
+	return wp_get_attachment_image_url( $image_id, 'thumbnail', true );
 }
 
-function the_archive_thumbnail() {
-	echo get_the_archive_thumbnail();
+/**
+ * Returns an img element for the current term archive's image.
+ *
+ * @return string Image HTML, or an empty string if there is none.
+ */
+function iw26_get_archive_thumbnail() {
+	$image_id = iw26_get_archive_thumbnail_id();
+	if ( ! $image_id ) {
+		return '';
+	}
+	return wp_get_attachment_image( $image_id, 'thumbnail', true );
 }
 
+/**
+ * Displays the current term archive's image.
+ *
+ * @return void
+ */
+function iw26_the_archive_thumbnail() {
+	echo iw26_get_archive_thumbnail(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built by wp_get_attachment_image().
+}
+
+/**
+ * Adds the term archive's image to the RSS channel.
+ *
+ * @return void
+ */
 function iw26_image_rss() {
-	$url = get_the_archive_thumbnail_url();
+	$url = iw26_get_archive_thumbnail_url();
 	if ( ! $url ) {
 		return;
 	}
 	echo '<image>' . PHP_EOL;
-	echo '<url>' . $url . '</url>' . PHP_EOL;
-	echo '<title>' . get_the_archive_title() . '</title>' . PHP_EOL;
+	echo '<url>' . esc_url( $url ) . '</url>' . PHP_EOL;
+	echo '<title>' . esc_html( wp_strip_all_tags( get_the_archive_title() ) ) . '</title>' . PHP_EOL;
 	echo '<link>';
 	self_link();
 	echo '</link>' . PHP_EOL;
@@ -211,7 +242,7 @@ function iw26_image_rss() {
 }
 
 add_action( 'rss2_head', 'iw26_image_rss' );
-add_action( 'rss_head', 'iw26_image_rss)' );
+add_action( 'rss_head', 'iw26_image_rss' );
 add_action( 'commentsrss2_head', 'iw26_image_rss' );
 
 
@@ -235,11 +266,15 @@ function iw26_is_404_date() {
 	return false;
 }
 
-if ( ! function_exists( 'has_content' ) ) {
-	function has_content( $post = 0 ) {
-		$post = get_post( $post );
-		return ( ! empty( $post->post_content ) );
-	}
+/**
+ * Whether a post has content.
+ *
+ * @param int|WP_Post $post Optional. Post ID or object. Defaults to the current post.
+ * @return bool
+ */
+function iw26_has_content( $post = 0 ) {
+	$post = get_post( $post );
+	return $post && ! empty( $post->post_content );
 }
 
 // Return the filename of an icon based on name if the file exists
@@ -273,7 +308,7 @@ function iw26_get_icon( $name ) {
 	if ( ! $svg ) {
 		return '';
 	}
-	return sprintf( '<span class="icon icon-%1$s">%2$s</svg></span>', $name, $svg );
+	return sprintf( '<span class="icon icon-%1$s">%2$s</span>', $name, $svg );
 }
 
 /**
