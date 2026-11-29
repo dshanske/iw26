@@ -27,13 +27,16 @@ require get_template_directory() . '/inc/class-iw26-comment-walker.php';
  * Uses the theme's comment walker, which adds Microformats 2 to comments.
  *
  * Runs after the Webmention plugin sets its own walker (priority 5); the theme's
- * walker extends it when the plugin is active.
+ * walker extends it when the plugin is active. The walker's markup is HTML5, which
+ * ClassicPress always uses; the format is set so that WordPress uses it too, even
+ * if something removes the theme's html5 support.
  *
  * @param array $args wp_list_comments() arguments.
  * @return array
  */
 function iw26_list_comments_args( $args ) {
 	$args['walker'] = new IW26_Comment_Walker();
+	$args['format'] = 'html5';
 	return $args;
 }
 add_filter( 'wp_list_comments_args', 'iw26_list_comments_args' );

@@ -58,8 +58,14 @@ class Test_IW26_Comments extends WP_UnitTestCase {
 	 * The theme's walker replaces any other walker.
 	 */
 	public function test_list_comments_args_sets_walker() {
-		$args = iw26_list_comments_args( array( 'walker' => new Walker_Comment() ) );
+		$args = iw26_list_comments_args(
+			array(
+				'walker' => new Walker_Comment(),
+				'format' => 'xhtml',
+			)
+		);
 		$this->assertInstanceOf( IW26_Comment_Walker::class, $args['walker'] );
+		$this->assertSame( 'html5', $args['format'] );
 		$this->assertSame( 10, has_filter( 'wp_list_comments_args', 'iw26_list_comments_args' ) );
 	}
 
@@ -208,6 +214,8 @@ class Test_IW26_Comments extends WP_UnitTestCase {
 		self::factory()->comment->create( array( 'comment_post_ID' => $this->post_id ) );
 		$this->go_to( get_permalink( $this->post_id ) );
 		the_post();
+		// WordPress reads the stylesheet path from a global that the test framework resets.
+		$GLOBALS['wp_stylesheet_path'] = get_stylesheet_directory();
 		ob_start();
 		comments_template();
 		$html = ob_get_clean();
