@@ -1,17 +1,43 @@
-# <!=Copyright (C) 2021
-# This file is distributed under the same license as the  package.=!>
+# Copyright (C) 2026 David Shanske
+# This file is distributed under the GNU General Public License v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: \n"
+"Project-Id-Version: IW26 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/iw26\n"
-"POT-Creation-Date: 2021-07-26 00:35:54+00:00\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"PO-Revision-Date: 2021-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"X-Generator: grunt-wp-i18n 1.0.3\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-29T17:59:01+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: iw26\n"
+
+#. Theme Name of the theme
+#: style.css
+msgid "IW26"
+msgstr ""
+
+#. Theme URI of the theme
+#: style.css
+msgid "https://github.com/dshanske/iw26"
+msgstr ""
+
+#. Description of the theme
+#: style.css
+msgid "This is an Indieweb Fork of Twenty Sixteen. Twenty Sixteen is a modernized take on an ever-popular WordPress layout — the horizontal masthead with an optional right sidebar. The theme is Microformats 2 compliant and supports all the major Indieweb plugins."
+msgstr ""
+
+#. Author of the theme
+#: style.css
+msgid "David Shanske"
+msgstr ""
+
+#. Author URI of the theme
+#: style.css
+msgid "https://david.shanske.com"
+msgstr ""
 
 #: 404.php:17
 msgid "Oops! That page can&rsquo;t be found."
@@ -21,35 +47,67 @@ msgstr ""
 msgid "It looks like nothing was found at this location. Maybe try a search?"
 msgstr ""
 
-#: 404.php:27 404.php:47
+#: 404.php:27
+#: 404.php:56
 msgid "Or search for posts by their syndicated copies"
 msgstr ""
 
 #: 404.php:37
-msgid "Oops! That archive can&rsquo;t be found."
+msgid "Oops! There were no posts made during this period"
 msgstr ""
 
 #: 404.php:40
+msgid "It looks there were no posts made during this period"
+msgstr ""
+
+#: 404.php:46
+msgid "Oops! That archive can&rsquo;t be found."
+msgstr ""
+
+#: 404.php:49
 msgid "It looks there are no posts available"
 msgstr ""
 
-#: archive.php:63 author.php:54 index.php:51 kind-photos.php:50 search.php:39
-#: taxonomy-kind-photo.php:50 taxonomy-kind.php:45
+#: archive.php:73
+#: author.php:52
+#: index.php:51
+#: kind-photos.php:50
+#: search.php:39
+#: taxonomy-kind-photo.php:50
+#: taxonomy-kind.php:44
 msgid "Previous page"
 msgstr ""
 
-#: archive.php:64 author.php:55 index.php:52 kind-photos.php:51 search.php:40
-#: taxonomy-kind-photo.php:51 taxonomy-kind.php:46
+#: archive.php:74
+#: author.php:53
+#: index.php:52
+#: kind-photos.php:51
+#: search.php:40
+#: taxonomy-kind-photo.php:51
+#: taxonomy-kind.php:45
 msgid "Next page"
 msgstr ""
 
-#: archive.php:65 author.php:56 image.php:62 index.php:53 kind-photos.php:52
-#: search.php:41 taxonomy-kind-photo.php:52 taxonomy-kind.php:47
-#: template-parts/content-single.php:42 template-parts/content.php:50
+#: archive.php:75
+#: author.php:54
+#: image.php:62
+#: index.php:53
+#: kind-photos.php:52
+#: search.php:41
+#: taxonomy-kind-photo.php:52
+#: taxonomy-kind.php:46
+#: template-parts/content-single.php:42
+#: template-parts/content-venue.php:54
+#: template-parts/content.php:50
 msgid "Page"
 msgstr ""
 
-#: comments.php:71
+#: comments.php:30
+msgctxt "comments title"
+msgid "One response"
+msgstr ""
+
+#: comments.php:68
 msgid "Comments are closed."
 msgstr ""
 
@@ -62,86 +120,105 @@ msgid "https://wordpress.org/"
 msgstr ""
 
 #: footer.php:45
+#, php-format
 msgid "Proudly powered by %s"
 msgstr ""
 
-#: functions.php:95 header.php:51
+#. Template Name of the theme
+msgid "HCard Page"
+msgstr ""
+
+#: front-page.php:32
+msgid "Recent Posts"
+msgstr ""
+
+#: front-page.php:57
+msgid "Older Posts"
+msgstr ""
+
+#: front-page.php:58
+msgid "Newer Posts"
+msgstr ""
+
+#: functions.php:95
+#: header.php:50
 msgid "Primary Menu"
 msgstr ""
 
-#: functions.php:135
+#: functions.php:138
 msgid "Dark Gray"
 msgstr ""
 
-#: functions.php:140
+#: functions.php:143
 msgid "Medium Gray"
 msgstr ""
 
-#: functions.php:145
+#: functions.php:148
 msgid "Light Gray"
 msgstr ""
 
-#: functions.php:150
+#: functions.php:153
 msgid "White"
 msgstr ""
 
-#: functions.php:155
+#: functions.php:158
 msgid "Blue Gray"
 msgstr ""
 
-#: functions.php:160
+#: functions.php:163
 msgid "Bright Blue"
 msgstr ""
 
-#: functions.php:165
+#: functions.php:168
 msgid "Light Blue"
 msgstr ""
 
-#: functions.php:170
+#: functions.php:173
 msgid "Dark Brown"
 msgstr ""
 
-#: functions.php:175
+#: functions.php:178
 msgid "Medium Brown"
 msgstr ""
 
-#: functions.php:180
+#: functions.php:183
 msgid "Dark Red"
 msgstr ""
 
-#: functions.php:185
+#: functions.php:188
 msgid "Bright Red"
 msgstr ""
 
-#: functions.php:190 inc/customizer.php:355
+#: functions.php:193
 msgid "Yellow"
 msgstr ""
 
-#: functions.php:231
+#: functions.php:234
 msgid "Sidebar"
 msgstr ""
 
-#: functions.php:233
+#: functions.php:236
 msgid "Add widgets here to appear in your sidebar."
 msgstr ""
 
-#: functions.php:243
+#: functions.php:246
 msgid "Content Bottom 1"
 msgstr ""
 
-#: functions.php:245 functions.php:257
+#: functions.php:248
+#: functions.php:260
 msgid "Appears at the bottom of the content on posts and pages."
 msgstr ""
 
-#: functions.php:255
+#: functions.php:258
 msgid "Content Bottom 2"
 msgstr ""
 
-#: functions.php:357
+#: functions.php:310
 msgid "expand child menu"
 msgstr ""
 
-#: functions.php:358
+#: functions.php:311
 msgid "collapse child menu"
 msgstr ""
 
@@ -149,8 +226,12 @@ msgstr ""
 msgid "Skip to content"
 msgstr ""
 
-#: header.php:47
+#: header.php:55
 msgid "Menu"
+msgstr ""
+
+#: header.php:68
+msgid "Scroll Down"
 msgstr ""
 
 #: image.php:25
@@ -161,241 +242,11 @@ msgstr ""
 msgid "Next Image"
 msgstr ""
 
-#: image.php:58 template-parts/content-single.php:38
+#: image.php:58
+#: template-parts/content-single.php:38
+#: template-parts/content-venue.php:50
 #: template-parts/content.php:46
 msgid "Pages:"
-msgstr ""
-
-#: image.php:89
-msgid "Original Source URL:"
-msgstr ""
-
-#: image.php:97 template-parts/content-page.php:34
-#: template-parts/content-search.php:28 template-parts/content-search.php:43
-#: template-parts/content-single.php:50 template-parts/content.php:60
-#. translators: %s: Name of current post
-msgid "Edit<span class=\"screen-reader-text\"> \"%s\"</span>"
-msgstr ""
-
-#: inc/back-compat.php:41 inc/back-compat.php:54 inc/back-compat.php:72
-msgid ""
-"Twenty Sixteen requires at least WordPress version 4.4. You are running "
-"version %s. Please upgrade and try again."
-msgstr ""
-
-#: inc/block-patterns.php:17 inc/block-patterns.php:57
-msgid "Twenty Sixteen"
-msgstr ""
-
-#: inc/block-patterns.php:28
-msgid "Large heading with short description"
-msgstr ""
-
-#: inc/block-patterns.php:35
-msgid ""
-"Twenty Sixteen is a modern take on the horizontal masthead with an optional "
-"right sidebar. It works perfectly for WordPress websites and blogs."
-msgstr ""
-
-#: inc/block-patterns.php:38
-msgid ""
-"Twenty Sixteen will make your WordPress website look beautiful everywhere. "
-"Take advantage of custom color options, beautiful default color schemes, a "
-"harmonious fluid grid using a mobile-first approach, and impeccable polish "
-"in every detail."
-msgstr ""
-
-#: inc/block-patterns.php:50
-msgid "Big Title with Two Columns Text"
-msgstr ""
-
-#: inc/block-patterns.php:67
-msgid ""
-"Twenty Sixteen will make your WordPress website look beautiful everywhere. "
-"Take advantage of its custom color options and beautiful default color "
-"schemes."
-msgstr ""
-
-#: inc/block-patterns.php:73
-msgid ""
-"The theme features a harmonious fluid grid using a mobile-first approach. "
-"The layout is a modern take on the horizontal masthead with an optional "
-"right sidebar. "
-msgstr ""
-
-#: inc/block-patterns.php:87
-msgid "Large Blockquote"
-msgstr ""
-
-#: inc/block-patterns.php:98
-msgid "Twenty Sixteen will make your WordPress look beautiful everywhere."
-msgstr ""
-
-#: inc/block-patterns.php:102
-msgid "— Takashi Irie"
-msgstr ""
-
-#: inc/block-patterns.php:122
-msgid "Call to Action"
-msgstr ""
-
-#: inc/block-patterns.php:133
-msgid "My new book “Twenty Sixteen” is available for pre-order."
-msgstr ""
-
-#: inc/block-patterns.php:140
-msgid "Pre-Order Now"
-msgstr ""
-
-#: inc/customizer.php:153
-msgid "Base Color Scheme"
-msgstr ""
-
-#: inc/customizer.php:176
-msgid "Page Background Color"
-msgstr ""
-
-#: inc/customizer.php:200
-msgid "Link Color"
-msgstr ""
-
-#: inc/customizer.php:221
-msgid "Main Text Color"
-msgstr ""
-
-#: inc/customizer.php:242
-msgid "Secondary Text Color"
-msgstr ""
-
-#: inc/customizer.php:315
-msgid "Default"
-msgstr ""
-
-#: inc/customizer.php:325
-msgid "Dark"
-msgstr ""
-
-#: inc/customizer.php:335
-msgid "Gray"
-msgstr ""
-
-#: inc/customizer.php:345
-msgid "Red"
-msgstr ""
-
-#: inc/template-functions.php:56
-msgid "All Posts Feed"
-msgstr ""
-
-#: inc/template-tags.php:86
-msgid "Leave a response<span class=\"screen-reader-text\"> on %s</span>"
-msgstr ""
-
-#: inc/template-tags.php:369 template-parts/content.php:34
-#. translators: %s: Name of current post
-msgid "Continue reading<span class=\"screen-reader-text\"> \"%s\"</span>"
-msgstr ""
-
-#: originalofform.php:9
-msgid "Search"
-msgstr ""
-
-#: originalofform.php:10
-msgid "Original Of &hellip;"
-msgstr ""
-
-#: originalofform.php:11
-msgid "Lookup Original"
-msgstr ""
-
-#: page-location.php:15
-msgid "Locations"
-msgstr ""
-
-#: search.php:18
-msgid "Search Results for: %s"
-msgstr ""
-
-#: single.php:38
-msgid "Next"
-msgstr ""
-
-#: single.php:39
-msgid "Next post:"
-msgstr ""
-
-#: single.php:41
-msgid "Previous"
-msgstr ""
-
-#: single.php:42
-msgid "Previous post:"
-msgstr ""
-
-#: template-parts/content-none.php:13
-msgid "Nothing Found"
-msgstr ""
-
-#: template-parts/content-none.php:19
-msgid "Ready to publish your first post? <a href=\"%1$s\">Get started here</a>."
-msgstr ""
-
-#: template-parts/content-none.php:23
-msgid ""
-"Sorry, but nothing matched your search terms. Please try again with some "
-"different keywords."
-msgstr ""
-
-#: template-parts/content-none.php:28
-msgid ""
-"It seems we can&rsquo;t find what you&rsquo;re looking for. Perhaps "
-"searching can help."
-msgstr ""
-
-#: template-parts/content.php:14
-msgid "Featured"
-msgstr ""
-
-#. Template Name of the plugin/theme
-msgid "HCard Page"
-msgstr ""
-
-#: comments.php:31
-#. translators: %s: post title
-msgctxt "comments title"
-msgid "One response on &ldquo;%s&rdquo;"
-msgstr ""
-
-#: comments.php:35
-#. translators: 1: number of comments, 2: post title
-msgctxt "comments title"
-msgid "%1$s response on &ldquo;%2$s&rdquo;"
-msgid_plural "%1$s responses on &ldquo;%2$s&rdquo;"
-msgstr[0] ""
-msgstr[1] ""
-
-#: functions.php:283
-#. translators: If there are characters in your language that are not supported
-#. by Merriweather, translate this to 'off'. Do not translate into your own
-#. language.
-msgctxt "Merriweather font: on or off"
-msgid "on"
-msgstr ""
-
-#: functions.php:288
-#. translators: If there are characters in your language that are not supported
-#. by Montserrat, translate this to 'off'. Do not translate into your own
-#. language.
-msgctxt "Montserrat font: on or off"
-msgid "on"
-msgstr ""
-
-#: functions.php:293
-#. translators: If there are characters in your language that are not supported
-#. by Inconsolata, translate this to 'off'. Do not translate into your own
-#. language.
-msgctxt "Inconsolata font: on or off"
-msgid "on"
 msgstr ""
 
 #: image.php:78
@@ -408,51 +259,98 @@ msgctxt "Used before original source URL."
 msgid "Original Source URL"
 msgstr ""
 
-#: image.php:116 single.php:31
-msgctxt "Parent post link"
-msgid ""
-"<span class=\"meta-nav\">Published in</span><span "
-"class=\"post-title\">%title</span>"
+#: image.php:89
+msgid "Original Source URL:"
 msgstr ""
 
-#: inc/template-tags.php:24 inc/template-tags.php:46
+#. translators: %s: Name of current post
+#: image.php:97
+#: template-parts/content-page.php:22
+#: template-parts/content-search.php:28
+#: template-parts/content-search.php:43
+#: template-parts/content-single.php:51
+#: template-parts/content-venue.php:63
+#: template-parts/content.php:61
+#, php-format
+msgid "Edit<span class=\"screen-reader-text\"> \"%s\"</span>"
+msgstr ""
+
+#: image.php:116
+#: single-venue.php:31
+#: single.php:31
+msgctxt "Parent post link"
+msgid "<span class=\"meta-nav\">Published in</span><span class=\"post-title\">%title</span>"
+msgstr ""
+
+#: inc/back-compat.php:41
+#: inc/back-compat.php:54
+#: inc/back-compat.php:72
+#, php-format
+msgid "Twenty Sixteen requires at least WordPress version 4.4. You are running version %s. Please upgrade and try again."
+msgstr ""
+
+#: inc/template-functions.php:83
+#: inc/template-functions.php:86
+msgid "H-Feed"
+msgstr ""
+
+#: inc/template-tags.php:24
+#: inc/template-tags.php:46
 msgctxt "Used before post author name."
 msgid "Author"
 msgstr ""
 
-#: inc/template-tags.php:70
+#: inc/template-tags.php:71
 msgctxt "Used before post kind."
 msgid "Kind"
 msgstr ""
 
-#: inc/template-tags.php:201
+#: inc/template-tags.php:102
+#, php-format
+msgid "Leave a response<span class=\"screen-reader-text\"> on %s</span>"
+msgstr ""
+
+#: inc/template-tags.php:246
 msgctxt "Used before date taken."
 msgid "Taken on"
 msgstr ""
 
-#: inc/template-tags.php:217
+#: inc/template-tags.php:265
 msgctxt "Used before modified date."
-msgid "Last Modified"
+msgid "Last Modified: "
 msgstr ""
 
-#: inc/template-tags.php:238
+#: inc/template-tags.php:287
 msgctxt "Used before publish date."
 msgid "Posted on"
 msgstr ""
 
-#: inc/template-tags.php:263 inc/template-tags.php:272
+#: inc/template-tags.php:313
+#: inc/template-tags.php:322
 msgctxt "Used between list items, there is a space after the comma."
 msgid ", "
 msgstr ""
 
-#: inc/template-tags.php:267
+#: inc/template-tags.php:317
 msgctxt "Used before series names."
 msgid "Series"
 msgstr ""
 
-#: inc/template-tags.php:276
+#: inc/template-tags.php:327
 msgctxt "Used before tag names."
 msgid "Tags"
+msgstr ""
+
+#. translators: %s: Name of current post
+#: inc/template-tags.php:420
+#: template-parts/content.php:34
+#, php-format
+msgid "Continue reading<span class=\"screen-reader-text\"> \"%s\"</span>"
+msgstr ""
+
+#: search.php:18
+#, php-format
+msgid "Search Results for: %s"
 msgstr ""
 
 #: searchform.php:13
@@ -468,4 +366,92 @@ msgstr ""
 #: searchform.php:16
 msgctxt "submit button"
 msgid "Search"
+msgstr ""
+
+#: single-venue.php:43
+#: single.php:43
+#, php-format
+msgid "Next in %1$s Series"
+msgstr ""
+
+#: single-venue.php:44
+#: single.php:44
+msgid "Next post in Series:"
+msgstr ""
+
+#: single-venue.php:47
+#: single.php:47
+#, php-format
+msgid "Previous in %1$s Series"
+msgstr ""
+
+#: single-venue.php:48
+#: single.php:48
+msgid "Previous post in Series:"
+msgstr ""
+
+#: single-venue.php:60
+#: single.php:60
+#, php-format
+msgid "Next %1s"
+msgstr ""
+
+#: single-venue.php:62
+#: single.php:62
+#, php-format
+msgid "Next %1s:"
+msgstr ""
+
+#: single-venue.php:65
+#: single.php:65
+#, php-format
+msgid "Previous %1$s"
+msgstr ""
+
+#: single-venue.php:67
+#: single.php:67
+#, php-format
+msgid "Previous %1s:"
+msgstr ""
+
+#: single-venue.php:77
+#: single.php:77
+msgid "Next"
+msgstr ""
+
+#: single-venue.php:78
+#: single.php:78
+msgid "Next post:"
+msgstr ""
+
+#: single-venue.php:80
+#: single.php:80
+msgid "Previous"
+msgstr ""
+
+#: single-venue.php:81
+#: single.php:81
+msgid "Previous post:"
+msgstr ""
+
+#: template-parts/content-none.php:13
+msgid "Nothing Found"
+msgstr ""
+
+#: template-parts/content-none.php:19
+#, php-format
+msgid "Ready to publish your first post? <a href=\"%1$s\">Get started here</a>."
+msgstr ""
+
+#: template-parts/content-none.php:23
+msgid "Sorry, but nothing matched your search terms. Please try again with some different keywords."
+msgstr ""
+
+#: template-parts/content-none.php:28
+msgid "It seems we can&rsquo;t find what you&rsquo;re looking for. Perhaps searching can help."
+msgstr ""
+
+#: template-parts/content-summary.php:14
+#: template-parts/content.php:14
+msgid "Featured"
 msgstr ""
