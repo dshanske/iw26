@@ -1732,9 +1732,6 @@ header .page-title .svg-icon svg {
 
 .post-thumbnail img {
   display: block;
-}
-
-.no-sidebar .post-thumbnail img {
   margin: 0 auto;
 }
 

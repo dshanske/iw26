@@ -8,7 +8,7 @@
 
 ?>
 <?php
-if ( is_active_sidebar( 'sidebar-1' ) ) {
+if ( iw26_has_sidebar() ) {
 	?>
 	<aside id="secondary" class="sidebar widget-area" role="complementary">
 		<?php dynamic_sidebar( 'sidebar-1' ); ?>

@@ -89,6 +89,31 @@ function iw26_customize_register( $wp_customize ) {
 	$wp_customize->get_setting( 'blogname' )->transport        = 'postMessage';
 	$wp_customize->get_setting( 'blogdescription' )->transport = 'postMessage';
 
+	$wp_customize->add_section(
+		'iw26_layout',
+		array(
+			'title'    => __( 'Layout', 'iw26' ),
+			'priority' => 120,
+		)
+	);
+	$wp_customize->add_setting(
+		'iw26_single_sidebar',
+		array(
+			'default'           => 'show',
+			'sanitize_callback' => 'iw26_sanitize_single_sidebar',
+		)
+	);
+	$wp_customize->add_control(
+		'iw26_single_sidebar',
+		array(
+			'label'       => __( 'Sidebar on single posts', 'iw26' ),
+			'description' => __( 'Articles are posts that show a title. With Post Kinds, these are kinds such as article and event.', 'iw26' ),
+			'section'     => 'iw26_layout',
+			'type'        => 'select',
+			'choices'     => iw26_single_sidebar_choices(),
+		)
+	);
+
 	if ( isset( $wp_customize->selective_refresh ) ) {
 		$wp_customize->selective_refresh->add_partial(
 			'blogname',
@@ -132,4 +157,31 @@ function iw26_customize_partial_blogname() {
  */
 function iw26_customize_partial_blogdescription() {
 	bloginfo( 'description' );
+}
+
+/**
+ * Returns the choices for the "Sidebar on single posts" setting.
+ *
+ * @since 1.0.0
+ *
+ * @return string[] Labels, keyed by value.
+ */
+function iw26_single_sidebar_choices() {
+	return array(
+		'show'     => __( 'Show', 'iw26' ),
+		'articles' => __( 'Hide on articles', 'iw26' ),
+		'hide'     => __( 'Hide', 'iw26' ),
+	);
+}
+
+/**
+ * Sanitizes the "Sidebar on single posts" setting.
+ *
+ * @since 1.0.0
+ *
+ * @param string $value Submitted value.
+ * @return string One of the choices, or 'show'.
+ */
+function iw26_sanitize_single_sidebar( $value ) {
+	return array_key_exists( $value, iw26_single_sidebar_choices() ) ? $value : 'show';
 }
