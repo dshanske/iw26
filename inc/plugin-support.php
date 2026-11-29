@@ -497,7 +497,7 @@ function iw26_get_photo_tile( $attachment_id, $post, $mf2 ) {
  * @return void
  */
 function iw26_the_photo_grid( $mode = 'post' ) {
-	echo '<ul class="photogrid">';
+	$items = array();
 	while ( have_posts() ) {
 		the_post();
 		$post   = get_post();
@@ -508,15 +508,36 @@ function iw26_the_photo_grid( $mode = 'post' ) {
 		if ( 'all' !== $mode ) {
 			$photos = array_slice( $photos, 0, 1 );
 		}
-		if ( 'all' === $mode ) {
-			foreach ( $photos as $photo ) {
-				echo iw26_get_photo_grid_item_tag( $photo, 'h-item' ) . iw26_get_photo_tile( $photo, $post, 'item' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helpers.
-			}
-			continue;
+		foreach ( $photos as $photo ) {
+			$items[] = array(
+				'photo' => $photo,
+				'post'  => $post,
+				'mf2'   => 'all' === $mode ? 'item' : 'entry',
+			);
 		}
-		echo iw26_get_photo_grid_item_tag( $photos[0], 'h-entry' ) . iw26_get_photo_tile( $photos[0], $post, 'entry' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helpers.
 	}
-	echo '</ul>';
+	echo iw26_get_photo_grid( $items ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in iw26_get_photo_grid().
+}
+
+/**
+ * Returns a grid of photos (see iw26_the_photo_grid()).
+ *
+ * @since 1.0.0
+ *
+ * @param array[] $items Photos, each with 'photo' (attachment ID), 'post' (the post it
+ *                       links to) and 'mf2' ('entry' when it is the post's h-entry,
+ *                       'item' for a photo's own h-item).
+ * @return string HTML, or an empty string without photos.
+ */
+function iw26_get_photo_grid( $items ) {
+	$html = '';
+	foreach ( $items as $item ) {
+		$tile = iw26_get_photo_tile( $item['photo'], $item['post'], $item['mf2'] );
+		if ( $tile ) {
+			$html .= iw26_get_photo_grid_item_tag( $item['photo'], 'h-' . $item['mf2'] ) . $tile . '</li>';
+		}
+	}
+	return $html ? '<ul class="photogrid">' . $html . '</ul>' : '';
 }
 
 /**
@@ -544,3 +565,231 @@ function iw26_photos_archive_title( $title ) {
 	return __( 'Photos', 'iw26' );
 }
 add_filter( 'get_the_archive_title', 'iw26_photos_archive_title' );
+
+/**
+ * Whether the current visitor may see a venue in a list, such as a breadcrumb or
+ * "places here": as Simple Location's venue card decides, it isn't excluded from
+ * venue lists and the visitor has access to it.
+ *
+ * @since 1.0.0
+ *
+ * @param int|WP_Post $venue Venue.
+ * @return bool
+ */
+function iw26_venue_is_listed( $venue ) {
+	$venue = get_post( $venue );
+	if ( ! $venue || 'venue' !== $venue->post_type || ! is_callable( array( 'Post_Venue', 'place_access' ) ) ) {
+		return false;
+	}
+	return ! Post_Venue::is_excluded( $venue ) && false !== Post_Venue::place_access( $venue );
+}
+
+/**
+ * Returns the venues a venue is inside that the visitor may see, outermost first.
+ *
+ * Local until Simple Location offers access-checked ancestors (dshanske/simple-location#898).
+ *
+ * @since 1.0.0
+ *
+ * @param int $venue_id Venue ID.
+ * @return WP_Post[]
+ */
+function iw26_get_venue_parents( $venue_id ) {
+	if ( ! is_callable( array( 'Post_Venue', 'get_venue_ancestors' ) ) ) {
+		return array();
+	}
+	$parents = array();
+	foreach ( array_reverse( (array) Post_Venue::get_venue_ancestors( $venue_id ) ) as $ancestor ) {
+		if ( iw26_venue_is_listed( $ancestor ) ) {
+			$parents[] = get_post( $ancestor );
+		}
+	}
+	return $parents;
+}
+
+/**
+ * Returns the venues inside a venue that the visitor may see, by name.
+ *
+ * Local until Simple Location offers access-checked children (dshanske/simple-location#898).
+ *
+ * @since 1.0.0
+ *
+ * @param int $venue_id Venue ID.
+ * @return WP_Post[]
+ */
+function iw26_get_venue_children( $venue_id ) {
+	if ( ! is_callable( array( 'Post_Venue', 'get_venue_children' ) ) ) {
+		return array();
+	}
+	$children = array();
+	foreach ( (array) Post_Venue::get_venue_children( $venue_id ) as $child ) {
+		if ( iw26_venue_is_listed( $child ) ) {
+			$children[] = get_post( $child );
+		}
+	}
+	usort(
+		$children,
+		static function ( $a, $b ) {
+			return strcasecmp( $a->post_title, $b->post_title );
+		}
+	);
+	return $children;
+}
+
+/**
+ * Whether a venue has closed, as Simple Location records it.
+ *
+ * @since 1.0.0
+ *
+ * @param int|WP_Post $venue Venue.
+ * @return bool
+ */
+function iw26_venue_is_closed( $venue ) {
+	return is_callable( array( 'Sloc_Venue_Status', 'is_closed_at' ) ) && Sloc_Venue_Status::is_closed_at( $venue );
+}
+
+/**
+ * Returns how often a venue was visited, as far as the visitor may see, and when last.
+ *
+ * @since 1.0.0
+ *
+ * @param int $venue_id Venue ID.
+ * @return array{visits: int, last-visit: ?string} The number of visits, and the last one in ISO 8601 (UTC).
+ */
+function iw26_get_venue_visits( $venue_id ) {
+	$empty = array(
+		'visits'     => 0,
+		'last-visit' => null,
+	);
+	if ( ! is_callable( array( 'Post_Venue', 'venue_visits' ) ) ) {
+		return $empty;
+	}
+	$visits = Post_Venue::venue_visits( array( $venue_id ) );
+	return isset( $visits[ $venue_id ] ) ? $visits[ $venue_id ] + $empty : $empty;
+}
+
+/**
+ * Returns the posts at a venue that anyone may see, newest first.
+ *
+ * A post counts when it is published without a password and its location isn't
+ * private: the rule Simple Location's venue_photos() and venue_visits() apply.
+ * Local until Simple Location offers it (dshanske/simple-location#898).
+ *
+ * @since 1.0.0
+ *
+ * @param int $venue_id Venue ID.
+ * @param int $limit    Optional. Most posts. Default 20.
+ * @return int[] Post IDs.
+ */
+function iw26_get_venue_visit_posts( $venue_id, $limit = 20 ) {
+	if ( ! is_callable( array( 'Geo_Data', 'get_default_visibility' ) ) ) {
+		return array();
+	}
+	$location = array(
+		'relation' => 'OR',
+		array(
+			'key'     => 'geo_public',
+			'value'   => array( '1', '2' ),
+			'compare' => 'IN',
+		),
+	);
+	if ( 'private' !== Geo_Data::get_default_visibility() ) {
+		// A post without a visibility of its own has the site default.
+		$location[] = array(
+			'key'     => 'geo_public',
+			'compare' => 'NOT EXISTS',
+		);
+	}
+	return get_posts(
+		array(
+			'post_type'        => 'post',
+			'post_status'      => 'publish',
+			'has_password'     => false,
+			'fields'           => 'ids',
+			'numberposts'      => $limit,
+			'orderby'          => 'date',
+			'order'            => 'DESC',
+			'suppress_filters' => false,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Posts at a venue are found by their venue ID, as in Simple Location.
+			'meta_query'       => array(
+				array(
+					'key'   => 'venue_id',
+					'value' => (int) $venue_id,
+				),
+				$location,
+			),
+		)
+	);
+}
+
+/**
+ * Returns the photos taken at a venue that anyone may see, without its featured image.
+ *
+ * Uses Simple Location's venue_photos(), which returns URLs, and maps them back to
+ * attachments, until it can return IDs (dshanske/simple-location#898).
+ *
+ * @since 1.0.0
+ *
+ * @param int $venue_id Venue ID.
+ * @param int $limit    Optional. Most photos. Default 12.
+ * @return int[] Attachment IDs.
+ */
+function iw26_get_venue_photos( $venue_id, $limit = 12 ) {
+	$venue = get_post( $venue_id );
+	if ( ! $venue || ! is_callable( array( 'Post_Venue', 'venue_photos' ) ) || 'full' !== Post_Venue::place_access( $venue ) ) {
+		return array();
+	}
+	$featured = (int) get_post_thumbnail_id( $venue );
+	$ids      = array();
+	foreach ( Post_Venue::venue_photos( $venue, $limit + 1 ) as $url ) {
+		$id = attachment_url_to_postid( $url );
+		if ( $id && $id !== $featured ) {
+			$ids[] = $id;
+		}
+	}
+	return array_slice( array_values( array_unique( $ids ) ), 0, $limit );
+}
+
+/**
+ * Returns a time as relative text, such as "3 weeks ago", with the exact time for machines and on hover.
+ *
+ * Worked out when the page is built; with page caching it is as fresh as the cached page.
+ *
+ * @since 1.0.0
+ *
+ * @param string $iso8601 Time, in ISO 8601.
+ * @param string $classes Optional. Classes for the time element.
+ * @return string Time element HTML, or an empty string for a time that can't be read.
+ */
+function iw26_get_relative_time( $iso8601, $classes = '' ) {
+	$timestamp = strtotime( (string) $iso8601 );
+	if ( ! $timestamp ) {
+		return '';
+	}
+	$now  = time();
+	$text = $timestamp > $now
+		/* translators: %s: Time difference, such as 3 weeks. */
+		? sprintf( __( 'in %s', 'iw26' ), human_time_diff( $now, $timestamp ) )
+		/* translators: %s: Time difference, such as 3 weeks. */
+		: sprintf( __( '%s ago', 'iw26' ), human_time_diff( $timestamp, $now ) );
+	return sprintf(
+		'<time%1$s datetime="%2$s" title="%3$s">%4$s</time>',
+		$classes ? ' class="' . esc_attr( $classes ) . '"' : '',
+		esc_attr( gmdate( 'c', $timestamp ) ),
+		esc_attr( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $timestamp ) ),
+		esc_html( $text )
+	);
+}
+
+/**
+ * Leaves venue maps to the venue template, which places the map with the address.
+ *
+ * @since 1.0.0
+ *
+ * @param bool $show Whether Simple Location adds the location and map to the content.
+ * @return bool
+ */
+function iw26_venue_content_location( $show ) {
+	return is_singular( 'venue' ) ? false : $show;
+}
+add_filter( 'sloc_content_location', 'iw26_venue_content_location' );
