@@ -26,10 +26,30 @@
  */
 
 /**
- * Twenty Sixteen only works in WordPress 4.4 or later.
+ * Switches core markup for the search form, comment form and comments to HTML5.
+ *
+ * ClassicPress always uses HTML5 and warns when a theme declares it. It reports a
+ * WordPress version from the 6.2 branch, so only WordPress 6.3 and later register it.
+ *
+ * @return void
  */
-if ( version_compare( $GLOBALS['wp_version'], '4.4-alpha', '<' ) ) {
-	require get_template_directory() . '/inc/back-compat.php';
+function iw26_add_html5_support() {
+	if ( version_compare( get_bloginfo( 'version' ), '6.3', '<' ) ) {
+		return;
+	}
+	add_theme_support(
+		'html5',
+		array(
+			'search-form',
+			'comment-form',
+			'comment-list',
+			'gallery',
+			'caption',
+			'style',
+			'script',
+			'navigation-widgets',
+		)
+	);
 }
 
 if ( ! function_exists( 'iw26_setup' ) ) :
@@ -101,112 +121,13 @@ if ( ! function_exists( 'iw26_setup' ) ) :
 			)
 		);
 
-		/*
-		 * Switch default core markup for search form, comment form, and comments
-		 * to output valid HTML5. If running classicpress, then do not call this as it is the default.
-		 */
-		if ( ! function_exists( 'classicpress_version' ) ) {
+		iw26_add_html5_support();
 
-			add_theme_support(
-				'html5',
-				array(
-					'search-form',
-					'comment-form',
-					'comment-list',
-					'gallery',
-					'caption',
-					'style',
-					'script',
-					'navigation-widgets',
-				)
-			);
-		}
-
-		/*
-		 * This theme styles the visual editor to resemble the theme style,
-		 * specifically font, colors, icons, and column width.
-		 */
-		add_editor_style( array( 'css/editor-style.css', '' ) );
-
-		// Load regular editor styles into the new block-based editor.
-		add_theme_support( 'editor-styles' );
-		// Load default block styles.
-		add_theme_support( 'wp-block-styles' );
-		// Add support for responsive embeds.
-		add_theme_support( 'responsive-embeds' );
-
-		// Add support for custom color scheme.
-		add_theme_support(
-			'editor-color-palette',
-			array(
-				array(
-					'name'  => __( 'Dark Gray', 'iw26' ),
-					'slug'  => 'dark-gray',
-					'color' => '#1a1a1a',
-				),
-				array(
-					'name'  => __( 'Medium Gray', 'iw26' ),
-					'slug'  => 'medium-gray',
-					'color' => '#686868',
-				),
-				array(
-					'name'  => __( 'Light Gray', 'iw26' ),
-					'slug'  => 'light-gray',
-					'color' => '#e5e5e5',
-				),
-				array(
-					'name'  => __( 'White', 'iw26' ),
-					'slug'  => 'white',
-					'color' => '#fff',
-				),
-				array(
-					'name'  => __( 'Blue Gray', 'iw26' ),
-					'slug'  => 'blue-gray',
-					'color' => '#4d545c',
-				),
-				array(
-					'name'  => __( 'Bright Blue', 'iw26' ),
-					'slug'  => 'bright-blue',
-					'color' => '#007acc',
-				),
-				array(
-					'name'  => __( 'Light Blue', 'iw26' ),
-					'slug'  => 'light-blue',
-					'color' => '#9adffd',
-				),
-				array(
-					'name'  => __( 'Dark Brown', 'iw26' ),
-					'slug'  => 'dark-brown',
-					'color' => '#402b30',
-				),
-				array(
-					'name'  => __( 'Medium Brown', 'iw26' ),
-					'slug'  => 'medium-brown',
-					'color' => '#774e24',
-				),
-				array(
-					'name'  => __( 'Dark Red', 'iw26' ),
-					'slug'  => 'dark-red',
-					'color' => '#640c1f',
-				),
-				array(
-					'name'  => __( 'Bright Red', 'iw26' ),
-					'slug'  => 'bright-red',
-					'color' => '#ff675f',
-				),
-				array(
-					'name'  => __( 'Yellow', 'iw26' ),
-					'slug'  => 'yellow',
-					'color' => '#ffef8e',
-				),
-			)
-		);
+		// Style the classic editor to resemble the theme.
+		add_editor_style( 'css/editor-style.css' );
 
 		// Indicate widget sidebars can use selective refresh in the Customizer.
 		add_theme_support( 'customize-selective-refresh-widgets' );
-
-		// Add support for custom line height controls.
-		add_theme_support( 'custom-line-height' );
 
 	}
 endif; // iw26_setup
@@ -293,9 +214,6 @@ function iw26_scripts() {
 	// Theme stylesheet.
 	wp_enqueue_style( 'iw26-style', get_theme_file_uri() . '/css/default.min.css', array(), wp_get_theme()->get( 'Version' ) );
 
-	// Theme block stylesheet.
-	wp_enqueue_style( 'iw26-block-style', get_theme_file_uri() . '/css/blocks.css', array( 'iw26-style' ), wp_get_theme()->get( 'Version' ) );
-
 	wp_enqueue_script( 'iw26-skip-link-focus-fix', get_theme_file_uri() . '/js/skip-link-focus-fix.js', array(), wp_get_theme()->get( 'Version' ), true );
 
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
@@ -319,17 +237,6 @@ function iw26_scripts() {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'iw26_scripts' );
-
-/**
- * Enqueue editor styles for Gutenberg
- *
- * @since Twenty Sixteen 1.6
- */
-function iw26_block_editor_styles() {
-	// Block styles.
-	wp_enqueue_style( 'iw26-block-editor-style', get_theme_file_uri() . '/css/editor-blocks.css' );
-}
-add_action( 'enqueue_block_editor_assets', 'iw26_block_editor_styles' );
 
 /**
  * Converts a HEX value to RGB.
@@ -366,14 +273,6 @@ function iw26_hex2rgb( $color ) {
  * Custom template tags for this theme.
  */
 require get_template_directory() . '/inc/template-tags.php';
-
-/**
-* Block Patterns.
-*/
-require get_template_directory() . '/inc/block-patterns.php';
-
-
-
 
 require get_template_directory() . '/inc/template-functions.php';
 
