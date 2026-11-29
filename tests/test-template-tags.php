@@ -180,4 +180,15 @@ class Test_IW26_Template_Tags extends WP_UnitTestCase {
 		delete_transient( 'iw26_categories' );
 		$this->assertTrue( iw26_categorized_blog() );
 	}
+
+	/**
+	 * Without Tempus Fugit, core's week archives (?w=) are week archives, with the week icon.
+	 */
+	public function test_core_week_archive() {
+		self::factory()->post->create( array( 'post_date' => '2020-05-04 10:00:00' ) );
+		$this->go_to( home_url( '/?year=2020&w=19' ) );
+		$this->assertTrue( iw26_is_week_archive() );
+		$this->assertStringStartsWith( iw26_get_icon( 'week' ), iw26_archive_title( 'T', 'T', '' ) );
+		$this->assertSame( 'M d', iw26_date_format() );
+	}
 }

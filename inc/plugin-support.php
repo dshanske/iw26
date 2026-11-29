@@ -1,7 +1,7 @@
 <?php
 /**
  * Integration with the supported plugins: IndieWeb, Webmention, Simple Location,
- * Syndication Links and Post Kinds. Each plugin is optional.
+ * Syndication Links, Post Kinds and Tempus Fugit. Each plugin is optional.
  *
  * @package IW26
  */
@@ -306,4 +306,27 @@ function iw26_get_post_kind_label( $post = null ) {
 		Kind_Taxonomy::get_icon( $kind ), // Icon SVG from the plugin.
 		esc_html( get_post_kind_string( $kind ) )
 	);
+}
+
+/**
+ * Whether the current page is a week archive.
+ *
+ * Tempus Fugit's This Week archives (/thisweek/WW/, every year) and week-of-year
+ * archives replace core's `w` query var with their own, so its checks are used
+ * when it is active; otherwise core's `w`.
+ *
+ * @return bool
+ */
+function iw26_is_week_archive() {
+	if ( ! is_date() ) {
+		return false;
+	}
+	if ( is_callable( array( 'Tempus_This_Week', 'is_thisweek' ) ) && Tempus_This_Week::is_thisweek() ) {
+		return true;
+	}
+	if ( is_callable( array( 'Tempus_Week_Of_Year', 'is_week' ) ) && Tempus_Week_Of_Year::is_week() ) {
+		return true;
+	}
+	// Core sets w to 0 on other date archives; weeks start at 1.
+	return (int) get_query_var( 'w' ) > 0;
 }

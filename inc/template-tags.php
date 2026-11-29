@@ -164,11 +164,12 @@ if ( ! function_exists( 'iw26_date_format' ) ) :
 
 
 		// Plain permalinks express date archives as ?m=YYYYMMDD, which always includes the year.
-		$has_year = get_query_var( 'year' ) || get_query_var( 'm' );
+		// Tempus Fugit's week-of-year archives (/2020/W19/) keep their year in tempus_year.
+		$has_year = get_query_var( 'year' ) || get_query_var( 'm' ) || get_query_var( 'tempus_year' );
 
-		// If this is a On This Week archive.
-		if ( ! $has_year && empty( get_query_var( 'monthnum' ) ) && ! empty( get_query_var( 'w' ) ) ) {
-			return $format;
+		// Week archives: This Week (every year) shows full dates, a week of one year shows month and day.
+		if ( iw26_is_week_archive() ) {
+			return $has_year ? 'M d' : $format;
 			// If this is a day archive.
 		} elseif ( is_day() ) {
 			// If this is an On This Day Archive.
@@ -525,14 +526,15 @@ function iw26_post_link( $post = null ) {
 function iw26_archive_title( $title, $original_title, $prefix ) {
 	if ( get_query_var( 'kind_photos' ) ) {
 		return iw26_get_icon( 'image' ) . $title;
+	} elseif ( iw26_is_week_archive() ) {
+		// Before the year check: a week of a year also sets the year.
+		return iw26_get_icon( 'week' ) . $title;
 	} elseif ( is_day() ) {
 		return iw26_get_icon( 'day' ) . $title;
 	} elseif ( is_month() ) {
 		return iw26_get_icon( 'month' ) . $title;
-	} elseif ( is_year() ) { 
+	} elseif ( is_year() ) {
 		return iw26_get_icon( 'time' ) . $title;
-	} elseif ( is_numeric( get_query_var( 'w' ) ) && is_date() ) {
-		return iw26_get_icon( 'week' ) . $title;
 	} elseif ( is_tag() ) {
 		return iw26_get_icon( 'tag' ) . $title;
 	} elseif ( is_category() ) {
