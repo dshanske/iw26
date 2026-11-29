@@ -57,7 +57,6 @@ if ( ! function_exists( 'iw26_setup' ) ) :
 		add_theme_support( 'automatic-feed-links' );
 
 		add_theme_support( 'microformats2' );
-		add_filter( 'semantic_linkbacks_render_comments', '__return_true' );
 
 		/*
 		 * Let WordPress manage the document title.
