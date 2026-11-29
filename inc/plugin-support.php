@@ -234,3 +234,76 @@ function iw26_get_syndication_links( $post = null, $args = array() ) {
 function iw26_syndication_links( $post = null, $args = array() ) {
 	echo iw26_get_syndication_links( $post, $args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by Syndication Links.
 }
+
+/**
+ * Returns a post's kind slug (Post Kinds), such as 'note'.
+ *
+ * @param int|WP_Post|null $post Optional. Post ID or object. Defaults to the current post.
+ * @return string Kind slug, or an empty string without Post Kinds or a kind.
+ */
+function iw26_get_post_kind_slug( $post = null ) {
+	if ( ! function_exists( 'get_post_kind_slug' ) ) {
+		return '';
+	}
+	return (string) get_post_kind_slug( $post );
+}
+
+/**
+ * Returns the name of the content template part for a post.
+ *
+ * The kind slug with Post Kinds (template-parts/content-note.php), otherwise the
+ * post format. Slugs, unlike kind names, don't change with the site's language.
+ *
+ * @param int|WP_Post|null $post Optional. Post ID or object. Defaults to the current post.
+ * @return string Template name, or an empty string for the default template.
+ */
+function iw26_get_content_template_name( $post = null ) {
+	if ( function_exists( 'get_post_kind_slug' ) ) {
+		return iw26_get_post_kind_slug( $post );
+	}
+	return (string) get_post_format( $post );
+}
+
+/**
+ * Whether a post shows its title, marked up as the h-entry's p-name.
+ *
+ * With Post Kinds, only kinds that have a name property have titles: articles,
+ * recipes, issues and events, but not notes, likes or replies. Without it, every
+ * post with a title shows it.
+ *
+ * @param int|WP_Post|null $post Optional. Post ID or object. Defaults to the current post.
+ * @return bool
+ */
+function iw26_post_has_title( $post = null ) {
+	$post = get_post( $post );
+	if ( ! $post || '' === trim( $post->post_title ) ) {
+		return false;
+	}
+	$kind = iw26_get_post_kind_slug( $post );
+	if ( ! $kind || ! is_callable( array( 'Kind_Taxonomy', 'get_post_kind_info' ) ) ) {
+		return true;
+	}
+	$info = Kind_Taxonomy::get_post_kind_info( $kind );
+	return $info && ! empty( $info->title );
+}
+
+/**
+ * Returns a link to a post's kind archive, with the kind's icon and name.
+ *
+ * @param int|WP_Post|null $post Optional. Post ID or object. Defaults to the current post.
+ * @return string HTML, or an empty string without Post Kinds or a kind.
+ */
+function iw26_get_post_kind_label( $post = null ) {
+	$kind = iw26_get_post_kind_slug( $post );
+	if ( ! $kind ) {
+		return '';
+	}
+	$link = get_post_kind_link( $kind );
+	return sprintf(
+		'<span class="entry-kind"><span class="screen-reader-text">%1$s </span><a href="%2$s">%3$s %4$s</a></span>',
+		esc_html_x( 'Kind', 'Used before post kind.', 'iw26' ),
+		esc_url( $link ? $link : '' ),
+		Kind_Taxonomy::get_icon( $kind ), // Icon SVG from the plugin.
+		esc_html( get_post_kind_string( $kind ) )
+	);
+}

@@ -153,20 +153,40 @@ function iw26_the_content( $content ) {
 add_filter( 'the_content', 'iw26_the_content', 1 );
 
 /**
- * Wraps the_excerpt in p-summary
+ * Wraps the_excerpt in p-summary.
+ *
+ * Runs at priority 1, before plugins add to the excerpt, so their additions stay
+ * outside the summary. Feeds are left alone.
+ *
+ * @param string $content The excerpt.
+ * @return string
  */
 function iw26_the_excerpt( $content ) {
-	if ( is_feed() ) {
+	if ( is_feed() || empty( $content ) || false !== strpos( $content, 'p-summary' ) ) {
 		return $content;
 	}
-	$wrap = '<div class="entry-summary p-summary">';
-	if ( ! empty( $content ) ) {
-		return $wrap . $content . '</div>';
-	}
-	return $content;
+	return '<div class="entry-summary p-summary">' . $content . '</div>';
 }
-
 add_filter( 'the_excerpt', 'iw26_the_excerpt', 1 );
+
+/**
+ * Wraps the excerpt in p-summary when a the_excerpt filter rebuilds it.
+ *
+ * Post Kinds replaces the excerpt at priority 9 with its response display followed
+ * by get_the_excerpt(), discarding the wrapped excerpt. Wrapping get_the_excerpt()
+ * while the_excerpt filters run keeps the summary marked up. Elsewhere, such as in
+ * meta descriptions, feeds and the REST API, the excerpt stays plain.
+ *
+ * @param string $excerpt The excerpt.
+ * @return string
+ */
+function iw26_get_the_excerpt_in_the_excerpt( $excerpt ) {
+	if ( ! doing_filter( 'the_excerpt' ) ) {
+		return $excerpt;
+	}
+	return iw26_the_excerpt( $excerpt );
+}
+add_filter( 'get_the_excerpt', 'iw26_get_the_excerpt_in_the_excerpt', 99 );
 
 
 /**
@@ -604,3 +624,30 @@ function iw26_get_single_post_term_name( $taxonomy, $post = null ) {
 
 		
 
+
+/**
+ * Whether a post's content already shows its featured image.
+ *
+ * Posts made from apps often get their first image as the featured image as well;
+ * showing it above the content would show it twice.
+ *
+ * @param int|WP_Post|null $post Optional. Post ID or object. Defaults to the current post.
+ * @return bool
+ */
+function iw26_content_has_thumbnail( $post = null ) {
+	$post         = get_post( $post );
+	$thumbnail_id = $post ? (int) get_post_thumbnail_id( $post ) : 0;
+	if ( ! $thumbnail_id ) {
+		return false;
+	}
+	if ( preg_match( '/\bwp-image-' . $thumbnail_id . '\b/', $post->post_content ) ) {
+		return true;
+	}
+	$file = get_attached_file( $thumbnail_id );
+	if ( ! $file ) {
+		return false;
+	}
+	// Also matches the resized copies, such as photo-300x200.jpg for photo.jpg.
+	$info = pathinfo( $file );
+	return (bool) preg_match( '/' . preg_quote( $info['filename'], '/' ) . '(-\d+x\d+)?\.' . preg_quote( $info['extension'], '/' ) . '\b/', $post->post_content );
+}
