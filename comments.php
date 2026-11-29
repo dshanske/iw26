@@ -25,19 +25,14 @@ if ( post_password_required() ) {
 	<?php if ( have_comments() ) : ?>
 		<h2 class="comments-title">
 			<?php
-				$comments_number = get_comments_number();
-			if ( 1 === (int) $comments_number ) {
-				_x( 'One response', 'comments title', 'iw26' );
+			$iw26_comments_number = iw26_get_comments_count();
+			if ( 1 === $iw26_comments_number ) {
+				echo esc_html_x( 'One response', 'comments title', 'iw26' );
 			} else {
 				printf(
-					/* translators: 1: number of comments, 2: post title */
-					_nx(
-						'%1$s Response',
-						'%1$s Responses',
-						$comments_number,
-						'iw26'
-					),
-					number_format_i18n( $comments_number )
+					/* translators: %s: number of comments */
+					esc_html( _nx( '%s Response', '%s Responses', $iw26_comments_number, 'comments title', 'iw26' ) ),
+					esc_html( number_format_i18n( $iw26_comments_number ) )
 				);
 			}
 			?>

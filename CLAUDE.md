@@ -15,7 +15,7 @@ All tooling is Composer/PHP; there is no npm. Run `composer install` first (`ven
 - Translations: `composer makepot` (needs WP-CLI) regenerates `languages/iw26.pot`.
 - Tests: `composer test` runs PHPUnit; `vendor/bin/phpunit --filter test_name` runs one test. `WP_TESTS_DIR` must point at a test library:
   - ClassicPress (local, primary): `bin/install-cp-tests.sh <db> <user> <pass> [host] [cp-version] true`. On the cpdev site, tests use the `cpdev` database with the `cptests_` table prefix (the site's own tables are `cpdev_`), so pass `true` to skip database creation.
-  - WordPress: `bin/install-wp-tests.sh` with the same arguments. CI uses this.
+  - WordPress: `bin/install-wp-tests.sh` with the same arguments (it uses the `wptests_` prefix). CI uses this. Run both locally before pushing: WordPress's test case removes html5 theme support after every test, and other global resets differ, so tests can pass on ClassicPress and fail on WordPress.
 - Plugin tests: `bin/install-test-plugins.sh <dir>` downloads the latest IndieWeb, Webmention, Simple Location, Syndication Links and Post Kinds from WordPress.org; `IW26_TEST_PLUGINS_DIR=<dir> composer test:plugins` runs the whole suite with them active, plus tests in `@group plugins` (excluded from the default run). Tests that only apply without a plugin skip themselves.
 - CI (`.github/workflows/ci.yml`) runs on pull requests only: phpcs, a check that `css/` matches `composer build`, PHPUnit on PHP 7.4–8.5 against the latest WordPress, and the plugin run on PHP 8.3.
 - Build tools need PHP 8.1+ (scssphp 2), so `composer.json` pins `config.platform.php` to 8.1. The theme itself supports PHP 7.4.
@@ -35,6 +35,8 @@ Every helper function needs a PHPUnit test in `tests/test-*.php`. Tests for know
 - `customizer.php`, `block-patterns.php`, `back-compat.php`.
 
 **h-cards.** `iw26_get_author_hcard()` / `iw26_the_author_hcard()` (`inc/plugin-support.php`) render the IndieWeb plugin's `\Indieweb\Hcard\User::hcard()`, falling back to `template-parts/biography.php`. `iw26_get_representative_author_id()` picks the front page's author. Some posts have `post_author` 0 (Micropub), which core's `is_multi_author()` counts as an author.
+
+**Comments.** `IW26_Comment_Walker` (`inc/class-iw26-comment-walker.php`) is set on `wp_list_comments_args` at priority 10, after the Webmention plugin sets its walker at 5. It extends `\Webmention\Comment_Walker` when that plugin is active (the parent class is chosen when the file loads), leaves comments with `protocol` meta `webmention` to it, and marks up all other comments as `h-cite p-comment`. `iw26_get_comments_count()` leaves out reactions the plugin shows separately as facepiles.
 
 **Templates are kind-driven.** List templates (`index.php`, `archive.php`, `author.php`, `front-page.php`) call `get_template_part( 'template-parts/content', get_post_kind() )` when Post Kinds is active. They fall back to post formats, or to plain `content` when it isn't. Custom templates exist for the kind-photo taxonomy (`kind-photos.php`, `taxonomy-kind-photo.php`), Simple Location venues (`single-venue.php`, `template-parts/content-venue.php`, `page-location.php`), and `hcard.php`. Always guard plugin calls with `class_exists` / `function_exists`, because each plugin is optional.
 

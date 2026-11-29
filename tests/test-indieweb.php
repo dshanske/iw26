@@ -128,4 +128,19 @@ class Test_IW26_IndieWeb extends WP_UnitTestCase {
 		iw26_entry_meta();
 		$this->assertStringNotContainsString( 'p-author', ob_get_clean() );
 	}
+
+	/**
+	 * Single posts show their author's h-card after the content.
+	 */
+	public function test_single_post_shows_author_hcard() {
+		$user_id = self::factory()->user->create( array( 'display_name' => 'Jo Example' ) );
+		$post_id = self::factory()->post->create( array( 'post_author' => $user_id ) );
+		$this->go_to( get_permalink( $post_id ) );
+		the_post();
+		ob_start();
+		get_template_part( 'template-parts/content', 'single' );
+		$html = ob_get_clean();
+		$this->assertMatchesRegularExpression( '/h-card[^>]*>/', $html );
+		$this->assertStringContainsString( 'Jo Example', $html );
+	}
 }
