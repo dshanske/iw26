@@ -1,9 +1,11 @@
 <?php
-/*
-Template Name: HCard Page
-* This template displays a full-width h-card of the author by default
-*
-*/
+/**
+ * Template Name: HCard Page
+ *
+ * A page template that shows the page author's h-card above the page content.
+ *
+ * @package IW26
+ */
 
 get_header(); ?>
 
@@ -18,7 +20,7 @@ get_header(); ?>
 			the_content();
 
 			/*
-			 If comments are open or we have at least one comment, load up the comment template.
+			If comments are open or we have at least one comment, load up the comment template.
 			if ( comments_open() || get_comments_number() ) {
 			comments_template();
 			}

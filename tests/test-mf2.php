@@ -444,6 +444,30 @@ class Test_IW26_Mf2 extends WP_UnitTestCase {
 		$feed = $this->discover_h_feed( get_year_link( 2020 ), 'archive.php' );
 		$this->assertSame( get_year_link( 2020 ), $feed['url'] );
 		$this->assertArrayHasKey( 'name', $feed['properties'] );
-		$this->assertArrayHasKey( 'url', $feed['properties'] );
+		$this->assertSame( array( get_year_link( 2020 ) ), $feed['properties']['url'] );
+	}
+
+	/**
+	 * The author archive's h-feed has a name and URL, though it shows an h-card instead of a title.
+	 */
+	public function test_author_archive_h_feed() {
+		$this->create_post( array( 'post_title' => 'By Jo' ) );
+		$feeds = $this->items_of_type( $this->parse( get_author_posts_url( $this->author_id ), 'author.php' ), 'h-feed' );
+		$this->assertCount( 1, $feeds );
+		$this->assertStringContainsString( 'Jo Example', $feeds[0]['properties']['name'][0] );
+		$this->assertSame( array( get_author_posts_url( $this->author_id ) ), $feeds[0]['properties']['url'] );
+		$this->assertSame( array( 'h-entry' ), $feeds[0]['children'][0]['type'] );
+	}
+
+	/**
+	 * Later pages of an archive name the archive's first page as the feed URL.
+	 */
+	public function test_paged_archive_feed_url() {
+		update_option( 'posts_per_page', 1 );
+		$this->create_post( array( 'post_title' => 'One' ) );
+		$this->create_post( array( 'post_title' => 'Two' ) );
+		$this->go_to( get_year_link( 2020 ) . 'page/2/' );
+		$this->assertSame( 2, (int) get_query_var( 'paged' ) );
+		$this->assertSame( get_year_link( 2020 ), iw26_get_archive_url() );
 	}
 }

@@ -2,9 +2,8 @@
 /**
  * The template for displaying all single posts and attachments
  *
- * @package WordPress
- * @subpackage Twenty_Sixteen
- * @since Twenty Sixteen 1.0
+ * @package IW26
+ * @since 1.0.0
  */
 
 get_header(); ?>
@@ -15,7 +14,7 @@ get_header(); ?>
 		<h1 class="p-name"><?php esc_html_e( 'Locations', 'iw26' ); ?></h1>
 	</header><!-- .entry-header -->
 			<div class="content">
-		<?php 
+		<?php
 		if ( taxonomy_exists( 'location' ) ) {
 			echo '<ul class="location-list">';
 			wp_list_categories(
