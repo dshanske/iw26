@@ -155,4 +155,21 @@ class Test_IW26_Functions extends WP_UnitTestCase {
 		$this->go_to( add_query_arg( 'paged', 2, home_url( '/' ) ) );
 		$this->assertSame( get_template_directory() . '/index.php', iw26_front_paged( 'front-page.php' ) );
 	}
+
+	/**
+	 * Theme assets are versioned by their modification time, so the URL changes with the file.
+	 */
+	public function test_asset_version_is_file_time() {
+		$this->assertSame( (string) filemtime( get_theme_file_path( 'css/default.min.css' ) ), iw26_asset_version( 'css/default.min.css' ) );
+		$this->assertSame( (string) wp_get_theme()->get( 'Version' ), iw26_asset_version( 'css/no-such-file.css' ) );
+	}
+
+	/**
+	 * The stylesheet and scripts are enqueued with those versions.
+	 */
+	public function test_enqueued_asset_versions() {
+		iw26_scripts();
+		$this->assertSame( iw26_asset_version( 'css/default.min.css' ), wp_styles()->registered['iw26-style']->ver );
+		$this->assertSame( iw26_asset_version( 'js/functions.js' ), wp_scripts()->registered['iw26-script']->ver );
+	}
 }
