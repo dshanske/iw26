@@ -17,8 +17,10 @@ function iw26_body_classes( $classes ) {
 		$classes[] = 'custom-background-image';
 	}
 
-	// Adds a class of group-blog to sites with more than 1 published author.
-	if ( is_multi_author() ) {
+	// Adds a class of group-blog to sites with more than one author, which show each
+	// post's author. Unlike is_multi_author(), this respects the IndieWeb plugin's
+	// single-author mode and doesn't count posts without an author.
+	if ( 0 === iw26_get_representative_author_id() ) {
 		$classes[] = 'group-blog';
 	}
 	// The layout widens the content when there's no sidebar.
