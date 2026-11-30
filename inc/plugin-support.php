@@ -917,3 +917,185 @@ function iw26_venue_content_location( $show ) {
 	return is_singular( 'venue' ) ? false : $show;
 }
 add_filter( 'sloc_content_location', 'iw26_venue_content_location' );
+
+/**
+ * Counts a location's published posts whose location is public, including its sub-locations.
+ *
+ * Filters as Simple Location's location archives do for visitors: posts whose location
+ * is public, of the post types that support locations other than venues.
+ *
+ * @since 1.0.0
+ *
+ * @param int $term_id Location term ID.
+ * @return int
+ */
+function iw26_count_public_location_posts( $term_id ) {
+	$public = is_callable( array( 'Location_Taxonomy', 'public_meta_query' ) )
+		? Location_Taxonomy::public_meta_query()
+		: array(
+			'key'   => 'geo_public',
+			'value' => 1,
+		);
+	$query  = new WP_Query(
+		array(
+			'post_type'              => array_values( array_diff( get_post_types_by_support( 'geo-location' ), array( 'venue' ) ) ),
+			'post_status'            => 'publish',
+			'has_password'           => false,
+			'posts_per_page'         => 1,
+			'fields'                 => 'ids',
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+			'tax_query'              => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Cached by iw26_get_location_index().
+				array(
+					'taxonomy'         => 'location',
+					'terms'            => (int) $term_id,
+					'include_children' => true,
+				),
+			),
+			'meta_query'             => array( $public ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Cached by iw26_get_location_index().
+		)
+	);
+	return (int) $query->found_posts;
+}
+
+/**
+ * Returns a country location's flag emoji, from Simple Location's country data.
+ *
+ * Uses the country code Simple Location stores on country terms, or else looks the code
+ * up from the term's name.
+ *
+ * @since 1.0.0
+ *
+ * @param WP_Term $term Country location term.
+ * @return string Flag emoji, or an empty string when the country isn't known.
+ */
+function iw26_get_country_flag( $term ) {
+	if ( ! $term instanceof WP_Term || ! is_callable( array( 'Geo_Provider', 'country_flag' ) ) ) {
+		return '';
+	}
+	$code = (string) get_term_meta( $term->term_id, 'country', true );
+	if ( '' === $code && is_callable( array( 'Geo_Provider', 'country_code' ) ) ) {
+		$code = (string) Geo_Provider::country_code( $term->name );
+	}
+	$flag = '' === $code ? false : Geo_Provider::country_flag( strtoupper( $code ) );
+	return is_string( $flag ) ? $flag : '';
+}
+
+/**
+ * Returns the countries and regions that have posts with public locations, for the
+ * location index (page-location.php).
+ *
+ * Places used only by posts with private or protected locations are left out, so the
+ * index never reveals them. Cached until posts, locations or their visibility change.
+ *
+ * @since 1.0.0
+ *
+ * @return array[] Countries sorted by name, each an array with 'term' (WP_Term), 'count'
+ *                 (public posts, including its regions') and 'regions', a list of arrays
+ *                 with 'term' and 'count'.
+ */
+function iw26_get_location_index() {
+	if ( ! taxonomy_exists( 'location' ) ) {
+		return array();
+	}
+	$index = get_transient( 'iw26_location_index' );
+	if ( is_array( $index ) ) {
+		return $index;
+	}
+
+	$index     = array();
+	$countries = get_terms(
+		array(
+			'taxonomy'   => 'location',
+			'parent'     => 0,
+			'hide_empty' => false,
+			'orderby'    => 'name',
+		)
+	);
+	foreach ( is_array( $countries ) ? $countries : array() as $country ) {
+		$count = iw26_count_public_location_posts( $country->term_id );
+		if ( ! $count ) {
+			continue;
+		}
+		$regions = array();
+		$terms   = get_terms(
+			array(
+				'taxonomy'   => 'location',
+				'parent'     => $country->term_id,
+				'hide_empty' => false,
+				'orderby'    => 'name',
+			)
+		);
+		foreach ( is_array( $terms ) ? $terms : array() as $region ) {
+			$region_count = iw26_count_public_location_posts( $region->term_id );
+			if ( $region_count ) {
+				$regions[] = array(
+					'term'  => $region,
+					'count' => $region_count,
+				);
+			}
+		}
+		$index[] = array(
+			'term'    => $country,
+			'count'   => $count,
+			'regions' => $regions,
+		);
+	}
+	set_transient( 'iw26_location_index', $index, DAY_IN_SECONDS );
+	return $index;
+}
+
+/**
+ * Clears the cached location index.
+ *
+ * Hooked to changes in posts, location terms, posts' locations and location visibility.
+ *
+ * @since 1.0.0
+ *
+ * @return void
+ */
+function iw26_clear_location_index() {
+	delete_transient( 'iw26_location_index' );
+}
+add_action( 'save_post', 'iw26_clear_location_index' );
+add_action( 'deleted_post', 'iw26_clear_location_index' );
+add_action( 'created_location', 'iw26_clear_location_index' );
+add_action( 'edited_location', 'iw26_clear_location_index' );
+add_action( 'delete_location', 'iw26_clear_location_index' );
+
+/**
+ * Clears the cached location index when a post's locations change.
+ *
+ * @since 1.0.0
+ *
+ * @param int    $object_id Object ID.
+ * @param array  $terms     Terms.
+ * @param array  $tt_ids    Term taxonomy IDs.
+ * @param string $taxonomy  Taxonomy.
+ * @return void
+ */
+function iw26_clear_location_index_terms( $object_id, $terms, $tt_ids, $taxonomy ) {
+	if ( 'location' === $taxonomy ) {
+		iw26_clear_location_index();
+	}
+}
+add_action( 'set_object_terms', 'iw26_clear_location_index_terms', 10, 4 );
+
+/**
+ * Clears the cached location index when a post's location visibility changes.
+ *
+ * @since 1.0.0
+ *
+ * @param int|int[] $meta_ids  Meta ID or IDs.
+ * @param int       $object_id Post ID.
+ * @param string    $meta_key  Meta key.
+ * @return void
+ */
+function iw26_clear_location_index_meta( $meta_ids, $object_id, $meta_key ) {
+	if ( 'geo_public' === $meta_key ) {
+		iw26_clear_location_index();
+	}
+}
+add_action( 'added_post_meta', 'iw26_clear_location_index_meta', 10, 3 );
+add_action( 'updated_post_meta', 'iw26_clear_location_index_meta', 10, 3 );
+add_action( 'deleted_post_meta', 'iw26_clear_location_index_meta', 10, 3 );

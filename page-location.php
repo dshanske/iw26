@@ -1,6 +1,10 @@
 <?php
 /**
- * The template for displaying all single posts and attachments
+ * The template for the page with the slug "location": the index of Simple Location's
+ * location archives, which live under /location/.
+ *
+ * Shows the page's own title and content, then each country with public posts as an
+ * expandable section of its regions (iw26_the_location_index()).
  *
  * @package IW26
  * @since 1.0.0
@@ -10,39 +14,18 @@ get_header(); ?>
 
 <div id="primary" class="content-area">
 	<main id="main" class="site-main" role="main">
-	<header class="entry-header">
-		<h1 class="p-name"><?php esc_html_e( 'Locations', 'iw26' ); ?></h1>
-	</header><!-- .entry-header -->
-			<div class="content">
 		<?php
-		if ( taxonomy_exists( 'location' ) ) {
-			echo '<ul class="location-list">';
-			wp_list_categories(
-				array(
-					'taxonomy' => 'location',
-					'title_li' => '',
-					'orderby'  => 'name',
-				)
-			);
-			echo '</ul>';
-		}
-			// Start the loop.
 		while ( have_posts() ) :
 			the_post();
-			?>
-				<?php the_content(); ?>
-				</div><!-- .content -->
-			<?php
+			get_template_part( 'template-parts/content', 'page' );
+		endwhile;
 
-			// End of the loop.
-			endwhile;
+		iw26_the_location_index();
 		?>
-
 	</main><!-- .site-main -->
 
 	<?php get_sidebar( 'content-bottom' ); ?>
 
 </div><!-- .content-area -->
 
-<?php get_sidebar(); ?>
 <?php get_footer(); ?>

@@ -727,3 +727,75 @@ function iw26_the_post_navigation() {
 	$args['next_text'] = sprintf( $link, esc_html( $next ) . '&nbsp;&rarr;', esc_html( $next_reader ) );
 	the_post_navigation( $args );
 }
+
+/**
+ * Returns a location's name and number of public posts, for the location index.
+ *
+ * Countries get their flag before the name, hidden from screen readers, which read the name.
+ *
+ * @since 1.0.0
+ *
+ * @param WP_Term $term  Location term.
+ * @param int     $count Public posts.
+ * @return string HTML.
+ */
+function iw26_location_index_label( $term, $count ) {
+	$flag = 0 === (int) $term->parent ? iw26_get_country_flag( $term ) : '';
+	if ( '' !== $flag ) {
+		$flag = '<span class="location-flag" aria-hidden="true">' . esc_html( $flag ) . '</span> ';
+	}
+	return $flag . sprintf(
+		'%1$s <span class="location-count"><span aria-hidden="true">%2$s</span><span class="screen-reader-text">%3$s</span></span>',
+		esc_html( $term->name ),
+		esc_html( number_format_i18n( $count ) ),
+		/* translators: %s: Number of posts. */
+		esc_html( sprintf( _n( '%s post', '%s posts', $count, 'iw26' ), number_format_i18n( $count ) ) )
+	);
+}
+
+/**
+ * Displays the location index: each country as an expandable section of its regions.
+ *
+ * Lists only places with posts whose location is public (iw26_get_location_index()).
+ * Native <details> elements, no JavaScript. A country without regions is a plain link.
+ *
+ * @since 1.0.0
+ *
+ * @return void
+ */
+function iw26_the_location_index() {
+	$index = iw26_get_location_index();
+	if ( ! $index ) {
+		return;
+	}
+	echo '<section class="location-index" aria-labelledby="location-index-title">';
+	printf( '<h2 id="location-index-title" class="screen-reader-text">%s</h2>', esc_html__( 'Locations', 'iw26' ) );
+	foreach ( $index as $country ) {
+		$link = get_term_link( $country['term'] );
+		if ( is_wp_error( $link ) ) {
+			continue;
+		}
+		$label = iw26_location_index_label( $country['term'], $country['count'] );
+		if ( ! $country['regions'] ) {
+			printf( '<p class="location-country"><a href="%1$s">%2$s</a></p>', esc_url( $link ), $label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in iw26_location_index_label().
+			continue;
+		}
+		echo '<details class="location-country">';
+		printf( '<summary>%s</summary>', $label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in iw26_location_index_label().
+		printf(
+			'<p class="location-country-link"><a href="%1$s">%2$s</a></p>',
+			esc_url( $link ),
+			/* translators: %s: Country name. */
+			esc_html( sprintf( __( 'All of %s', 'iw26' ), $country['term']->name ) )
+		);
+		echo '<ul class="location-regions">';
+		foreach ( $country['regions'] as $region ) {
+			$region_link = get_term_link( $region['term'] );
+			if ( ! is_wp_error( $region_link ) ) {
+				printf( '<li><a href="%1$s">%2$s</a></li>', esc_url( $region_link ), iw26_location_index_label( $region['term'], $region['count'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in iw26_location_index_label().
+			}
+		}
+		echo '</ul></details>';
+	}
+	echo '</section>';
+}
