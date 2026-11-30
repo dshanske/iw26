@@ -228,14 +228,12 @@ function iw26_scripts() {
 	// Theme stylesheet.
 	wp_enqueue_style( 'iw26-style', get_theme_file_uri() . '/css/default.min.css', array(), iw26_asset_version( 'css/default.min.css' ) );
 
-	wp_enqueue_script( 'iw26-skip-link-focus-fix', get_theme_file_uri() . '/js/skip-link-focus-fix.js', array(), iw26_asset_version( 'js/skip-link-focus-fix.js' ), true );
-
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
 		wp_enqueue_script( 'comment-reply' );
 	}
 
 	if ( is_singular() && wp_attachment_is_image() ) {
-		wp_enqueue_script( 'iw26-keyboard-image-navigation', get_theme_file_uri() . '/js/keyboard-image-navigation.js', array( 'jquery' ), iw26_asset_version( 'js/keyboard-image-navigation.js' ), true );
+		wp_enqueue_script( 'iw26-keyboard-image-navigation', get_theme_file_uri() . '/js/keyboard-image-navigation.js', array(), iw26_asset_version( 'js/keyboard-image-navigation.js' ), true );
 	}
 
 	// The gallery viewer; queued by iw26_gallery_enqueue() when a gallery renders.
@@ -258,7 +256,7 @@ function iw26_scripts() {
 		)
 	);
 
-	wp_enqueue_script( 'iw26-script', get_theme_file_uri() . '/js/functions.js', array( 'jquery' ), iw26_asset_version( 'js/functions.js' ), true );
+	wp_enqueue_script( 'iw26-script', get_theme_file_uri() . '/js/functions.js', array(), iw26_asset_version( 'js/functions.js' ), true );
 
 	wp_localize_script(
 		'iw26-script',

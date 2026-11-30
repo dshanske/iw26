@@ -1,26 +1,29 @@
 /**
- * Twenty Sixteen keyboard support for image navigation.
+ * Attachment pages: the ← and → keys go to the previous and next image, except while
+ * typing in a field. Plain JavaScript, no dependencies.
  */
+( function () {
+	'use strict';
 
-( function( $ ) {
-	$( document ).on( 'keydown.twentysixteen', function( e ) {
-		var url = false;
-
-		// Left arrow key code.
-		if ( 37 === e.which ) {
-			url = $( '.nav-previous a' ).attr( 'href' );
-
-		// Right arrow key code.
-		} else if ( 39 === e.which ) {
-			url = $( '.nav-next a' ).attr( 'href' );
-
-		// Other key code.
+	document.addEventListener( 'keydown', function ( event ) {
+		var selector;
+		if ( 'ArrowLeft' === event.key ) {
+			selector = '.nav-previous a';
+		} else if ( 'ArrowRight' === event.key ) {
+			selector = '.nav-next a';
 		} else {
 			return;
 		}
-
-		if ( url && ! $( 'textarea, input' ).is( ':focus' ) ) {
-			window.location = url;
+		if ( event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented ) {
+			return;
+		}
+		var active = document.activeElement;
+		if ( active && ( active.isContentEditable || active.matches( 'input, textarea, select' ) ) ) {
+			return;
+		}
+		var link = document.querySelector( selector );
+		if ( link && link.href ) {
+			window.location.href = link.href;
 		}
 	} );
-} )( jQuery );
+}() );

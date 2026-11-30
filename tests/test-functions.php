@@ -172,4 +172,24 @@ class Test_IW26_Functions extends WP_UnitTestCase {
 		$this->assertSame( iw26_asset_version( 'css/default.min.css' ), wp_styles()->registered['iw26-style']->ver );
 		$this->assertSame( iw26_asset_version( 'js/functions.js' ), wp_scripts()->registered['iw26-script']->ver );
 	}
+
+	/**
+	 * The theme's scripts are plain JavaScript: none of them needs jQuery, and the
+	 * obsolete skip-link focus fix is gone.
+	 */
+	public function test_scripts_need_no_jquery() {
+		$GLOBALS['wp_scripts'] = null;
+		$attachment            = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+		$this->go_to( get_permalink( $attachment ) );
+		iw26_scripts();
+
+		$this->assertTrue( wp_script_is( 'iw26-keyboard-image-navigation', 'enqueued' ) );
+		$this->assertFalse( wp_script_is( 'iw26-skip-link-focus-fix', 'registered' ) );
+		foreach ( wp_scripts()->registered as $handle => $script ) {
+			if ( 0 === strpos( $handle, 'iw26-' ) ) {
+				$this->assertNotContains( 'jquery', $script->deps, $handle );
+			}
+		}
+		$this->assertFalse( wp_script_is( 'jquery', 'enqueued' ) );
+	}
 }
