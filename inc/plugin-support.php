@@ -80,6 +80,31 @@ function iw26_get_representative_author_id() {
 }
 
 /**
+ * Returns the ID of a post's author, or of the site's single author for posts without one.
+ *
+ * Some Micropub clients create posts with post_author 0. On a single-author site these
+ * are the representative author's (see iw26_get_representative_author_id()); on a site
+ * with several authors there is no telling whose they are.
+ *
+ * @since 1.0.0
+ *
+ * @param int|WP_Post|null $post Optional. Post or post ID. Default is the current post.
+ * @return int User ID, or 0 when the author is unknown.
+ */
+function iw26_get_post_author_id( $post = null ) {
+	$post = get_post( $post );
+	if ( ! $post ) {
+		return 0;
+	}
+	$author_id = (int) $post->post_author;
+	if ( $author_id && get_userdata( $author_id ) ) {
+		return $author_id;
+	}
+	$fallback = iw26_get_representative_author_id();
+	return ( $fallback && get_userdata( $fallback ) ) ? $fallback : 0;
+}
+
+/**
  * Returns an h-card for a user.
  *
  * Uses the IndieWeb plugin's h-card when it is active, and otherwise the theme's
