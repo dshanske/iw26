@@ -18,12 +18,13 @@ get_header(); ?>
 			// Include the single post content template.
 			get_template_part( 'template-parts/content', 'single' );
 
+			// Previous and next, right after the post rather than after the comment forms.
+			iw26_the_post_navigation();
+
 			// If comments are open or we have at least one comment, load up the comment template.
 			if ( comments_open() || get_comments_number() ) {
 				comments_template();
 			}
-
-			iw26_the_post_navigation();
 
 			// End of the loop.
 		endwhile;

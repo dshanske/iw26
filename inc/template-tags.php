@@ -719,8 +719,9 @@ function iw26_the_post_navigation() {
 		$previous_reader = __( 'Previous post:', 'iw26' );
 	}
 
+	// The arrows and visible labels are hidden from screen readers, which get their own label.
 	$link              = '<span class="meta-nav" aria-hidden="true">%1$s</span> <span class="screen-reader-text">%2$s</span> <span class="post-title">%%title</span>';
-	$args['next_text'] = sprintf( $link, esc_html( $next ), esc_html( $next_reader ) );
-	$args['prev_text'] = sprintf( $link, esc_html( $previous ), esc_html( $previous_reader ) );
+	$args['prev_text'] = sprintf( $link, '&larr;&nbsp;' . esc_html( $previous ), esc_html( $previous_reader ) );
+	$args['next_text'] = sprintf( $link, esc_html( $next ) . '&nbsp;&rarr;', esc_html( $next_reader ) );
 	the_post_navigation( $args );
 }

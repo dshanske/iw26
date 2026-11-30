@@ -1030,57 +1030,81 @@ a:active {
   display: none;
 }
 
+/*
+ * Single posts: previous and next, styled like the post. A small label like the post
+ * details over the title in the body text; in the post's text column on wide screens.
+ */
 .post-navigation {
-  border-top: 4px solid var(--main-text-color);
-  border-bottom: 4px solid var(--main-text-color);
+  border-top: 1px solid var(--border-color);
   clear: both;
-  font-family: Montserrat, "Helvetica Neue", sans-serif;
   margin: 0 7.6923% 3.5em;
+  padding-top: 1.75em;
+}
+
+.post-navigation .nav-links {
+  display: grid;
+  gap: 1.75em 2em;
+  grid-template-columns: 1fr;
 }
 
 .post-navigation a {
+  box-shadow: none;
   color: var(--main-text-color);
   display: block;
-  padding: 1.75em 0;
-}
-
-.post-navigation .svg-icon {
-  display: inline-block;
-}
-
-.post-navigation span {
-  display: block;
+  text-decoration: none;
 }
 
 .post-navigation .meta-nav {
   color: var(--secondary-text-color);
+  display: block;
+  font-family: var(--font-family-input);
   font-size: 13px;
   font-size: 0.8125rem;
   letter-spacing: 0.076923077em;
   line-height: 1.6153846154;
-  margin-bottom: 0.5384615385em;
+  margin-bottom: 0.25em;
   text-transform: uppercase;
 }
 
+/* Long titles and summaries stop after two lines, between words. */
 .post-navigation .post-title {
-  display: inline;
-  font-family: Montserrat, "Helvetica Neue", sans-serif;
-  font-size: 23px;
-  font-size: 1.4375rem;
-  font-weight: 700;
-  line-height: 1.2173913043;
-  text-rendering: optimizeLegibility;
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
 .post-navigation a:hover .post-title,
 .post-navigation a:focus .post-title {
   color: var(--link-color);
+  text-decoration: underline;
 }
 
-.post-navigation div + div {
-  border-top: 4px solid var(--main-text-color);
+/* Post Kinds' icon in the title, sized like the icons in the post details. */
+.post-navigation .post-title .svg-icon {
+  display: inline-block;
+  height: 1em;
+  margin-right: 0.125em;
+  vertical-align: -0.125em;
+  width: 1em;
+}
+.post-navigation .post-title .svg-icon span {
+  display: block;
+}
+.post-navigation .post-title .svg-icon svg {
+  height: 100%;
+  width: 100%;
 }
 
+@media screen and (min-width: 44.375em) {
+  .post-navigation .nav-links {
+    grid-template-columns: 1fr 1fr;
+  }
+  .post-navigation .nav-next {
+    grid-column: 2;
+  }
+}
 /*
  * Date archives (Tempus Fugit): previous, up and next in one row, above and below the
  * posts. On small screens up takes its own line above previous and next.
@@ -3427,14 +3451,6 @@ p > video {
   .pagination {
     margin: 0 23.0769% 4.421052632em 7.6923%;
   }
-  .post-navigation {
-    margin-bottom: 5.25em;
-  }
-  .post-navigation .post-title {
-    font-size: 28px;
-    font-size: 1.75rem;
-    line-height: 1.25;
-  }
   /* restore screen-reader-text */
   .pagination .current .screen-reader-text {
     position: absolute !important;
@@ -4067,8 +4083,13 @@ p > video {
   .image-navigation {
     margin-bottom: 3.230769231em;
   }
-  .post-navigation {
-    margin-bottom: 7em;
+  /* Single posts: in line with the post's text column, beside its details. */
+  .single-post .post-navigation {
+    margin-left: 28.57142856%;
+  }
+  .single-post.no-sidebar .post-navigation {
+    margin-left: 34.99999999%;
+    margin-right: 15%;
   }
   .pagination {
     margin-bottom: 5.894736842em;

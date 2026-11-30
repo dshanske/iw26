@@ -23,8 +23,14 @@
 		margin-bottom: 3.230769231em;
 	}
 
-	.post-navigation {
-		margin-bottom: 7em;
+	/* Single posts: in line with the post's text column, beside its details. */
+	.single-post .post-navigation {
+		margin-left: 28.57142856%;
+	}
+
+	.single-post.no-sidebar .post-navigation {
+		margin-left: 34.99999999%;
+		margin-right: 15%;
 	}
 
 	.pagination {

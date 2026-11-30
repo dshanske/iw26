@@ -587,13 +587,17 @@ function iw26_adjacent_post_link( $output, $format, $link, $post, $adjacent ) {
 	$previous = ( 'previous' === $adjacent );
 
 	if ( empty( $post->post_title ) ) {
-		$title = mb_strimwidth( iw26_get_summary_text( $post, 20 ), 0, 40, '...' );
+		// The navigation's CSS clamps it to two lines, so it breaks between words.
+		$title = iw26_get_summary_text( $post, 20 );
 		if ( '' === $title ) {
 			$title = get_the_date( 'Y ' . get_option( 'time_format' ), $post );
 		}
 
 		if ( function_exists( 'kind_get_the_title' ) ) {
+			// Post Kinds cuts notes and articles at 40 characters, mid-word; use the summary instead.
+			add_filter( 'kind_get_the_title_content', 'iw26_kind_title_summary', 10, 2 );
 			$title = kind_get_the_title( $post, array( 'photo_size' => 'thumbnail' ) );
+			remove_filter( 'kind_get_the_title_content', 'iw26_kind_title_summary', 10 );
 		}
 
 		/** This filter is documented in wp-includes/post-template.php */
@@ -612,6 +616,28 @@ function iw26_adjacent_post_link( $output, $format, $link, $post, $adjacent ) {
 	}
 
 	return $output;
+}
+
+/**
+ * Gives Post Kinds' generated title for an untitled note or article the post's summary.
+ *
+ * Post Kinds cuts the text at 40 characters, mid-word, and keeps shortcodes. Other kinds
+ * keep Post Kinds' text, such as the name of the page replied to. Used while building
+ * the adjacent post links, whose CSS clamps the title to two lines.
+ *
+ * @since 1.0.0
+ *
+ * @param string  $content Escaped title text from Post Kinds.
+ * @param WP_Post $post    The post.
+ * @return string Escaped title text.
+ */
+function iw26_kind_title_summary( $content, $post ) {
+	$kind = function_exists( 'get_post_kind_slug' ) ? get_post_kind_slug( $post ) : '';
+	if ( ! in_array( $kind, array( 'note', 'article' ), true ) ) {
+		return $content;
+	}
+	$summary = iw26_get_summary_text( $post, 20 );
+	return '' === $summary ? $content : esc_html( $summary );
 }
 
 add_filter( 'next_post_link', 'iw26_adjacent_post_link', 11, 5 );
