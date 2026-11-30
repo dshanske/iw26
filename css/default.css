@@ -1821,6 +1821,74 @@ header .page-title .svg-icon svg {
 }
 
 /*
+ * The location index (page-location.php): each country is a native <details> section
+ * that opens to its regions, in columns. A country without regions is a plain link.
+ */
+.location-index {
+  border-bottom: 1px solid var(--border-color);
+  font-family: var(--font-family-input);
+  margin: 0 7.6923% 3.5em;
+}
+
+.location-country {
+  border-top: 1px solid var(--border-color);
+  margin: 0;
+}
+
+.location-country > summary,
+p.location-country > a {
+  color: var(--main-text-color);
+  display: block;
+  font-weight: 700;
+  padding: 0.75em 0;
+}
+
+/* list-item keeps the native marker (▸/▾) that shows the section opens. */
+.location-country > summary {
+  cursor: pointer;
+  display: list-item;
+}
+
+.location-country > summary:hover,
+.location-country > summary:focus {
+  color: var(--link-color);
+}
+
+p.location-country > a {
+  box-shadow: none;
+  padding-left: 1.1em; /* In line with the names after the markers of expandable countries. */
+  text-decoration: none;
+}
+
+.location-count {
+  color: var(--secondary-text-color);
+  font-size: 13px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  margin-left: 0.25em;
+}
+
+.location-country-link {
+  font-size: 14px;
+  font-size: 0.875rem;
+  margin: 0 0 0.75em 1.1em;
+}
+
+.location-regions {
+  column-gap: 2em;
+  columns: 12em 3;
+  font-size: 14px;
+  font-size: 0.875rem;
+  list-style: none;
+  margin: 0 0 1.25em 1.1em;
+  padding: 0;
+}
+.location-regions li {
+  break-inside: avoid;
+  margin-bottom: 0.375em;
+}
+
+/*
  * Venue pages (Simple Location): closure notice, the venues it is inside, the summary
  * line, location with map and links, places inside it, visits and photos.
  */
@@ -3471,6 +3539,7 @@ p > video {
   .post-navigation,
   .date-navigation,
   .page-header,
+  .location-index,
   .page-content,
   .content-bottom-widgets {
     margin-right: 23.0769%;
@@ -3853,6 +3922,7 @@ p > video {
   .date-navigation,
   .pagination,
   .page-header,
+  .location-index,
   .page-content,
   .content-bottom-widgets {
     margin-right: 0;
