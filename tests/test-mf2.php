@@ -538,4 +538,40 @@ class Test_IW26_Mf2 extends WP_UnitTestCase {
 		);
 		$this->assertSame( 2, count( array_keys( $urls, get_permalink( $post_id ), true ) ), 'Both photos link to their post.' );
 	}
+
+	/**
+	 * Single posts show previous and next right after the post, before comments, and the
+	 * links add nothing to the h-entry.
+	 */
+	public function test_post_navigation_before_comments() {
+		$older_id = self::factory()->post->create(
+			array(
+				'post_author' => $this->author_id,
+				'post_title'  => 'An older post',
+				'post_date'   => '2020-05-03 10:00:00',
+			)
+		);
+		$post_id  = self::factory()->post->create(
+			array(
+				'post_author'    => $this->author_id,
+				'post_title'     => 'The current post',
+				'post_date'      => '2020-05-04 10:00:00',
+				'comment_status' => 'open',
+			)
+		);
+		$this->go_to( get_permalink( $post_id ) );
+		$html = $this->render( 'single.php' );
+		$nav  = strpos( $html, 'class="navigation post-navigation"' );
+
+		$this->assertNotFalse( $nav );
+		$this->assertLessThan( strpos( $html, 'id="comments"' ), $nav );
+		$this->assertGreaterThan( strpos( $html, '</article>' ), $nav );
+		$this->assertStringContainsString( '<span class="meta-nav" aria-hidden="true">&larr;&nbsp;', $html );
+		$this->assertStringContainsString( '<span class="post-title">An older post</span>', $html );
+
+		$entries = $this->items_of_type( $this->parse( get_permalink( $post_id ), 'single.php' ), 'h-entry' );
+		$this->assertCount( 1, $entries );
+		$this->assertContains( get_permalink( $post_id ), $entries[0]['properties']['url'] );
+		$this->assertNotContains( get_permalink( $older_id ), $entries[0]['properties']['url'] );
+	}
 }

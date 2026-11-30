@@ -229,6 +229,66 @@ class Test_IW26_Template_Functions extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Long untitled posts aren't cut mid-word: the navigation's CSS clamps them to two lines.
+	 */
+	public function test_adjacent_post_link_untitled_long() {
+		if ( function_exists( 'kind_get_the_title' ) ) {
+			$this->markTestSkipped( 'Post Kinds builds the link text.' );
+		}
+		$content = 'Walked the length of the boardwalk this morning while the fog lifted off the water';
+		$post    = get_post(
+			self::factory()->post->create(
+				array(
+					'post_title'   => '',
+					'post_excerpt' => '',
+					'post_content' => $content,
+				)
+			)
+		);
+		$this->assertStringContainsString( '>' . $content . '</a>', iw26_adjacent_post_link( '', '%link', '%title', $post, 'next' ) );
+	}
+
+	/**
+	 * Post Kinds' generated title text is left alone without Post Kinds' kinds.
+	 */
+	public function test_kind_title_summary_other_posts() {
+		$post = get_post( self::factory()->post->create( array( 'post_content' => 'Some text' ) ) );
+		if ( function_exists( 'set_post_kind' ) ) {
+			set_post_kind( $post->ID, 'reply' );
+		}
+		$this->assertSame( 'Cited page', iw26_kind_title_summary( 'Cited page', $post ) );
+	}
+
+	/**
+	 * Untitled notes get their whole summary, without shortcodes, instead of Post Kinds'
+	 * 40-character cut.
+	 *
+	 * @group plugins
+	 */
+	public function test_kind_title_summary_note() {
+		if ( ! function_exists( 'set_post_kind' ) ) {
+			$this->markTestSkipped( 'Needs Post Kinds.' );
+		}
+		$content = '[gallery ids="1"] Walked the length of the boardwalk this morning & watched the boats';
+		$post    = get_post(
+			self::factory()->post->create(
+				array(
+					'post_title'   => '',
+					'post_excerpt' => '',
+					'post_content' => $content,
+				)
+			)
+		);
+		set_post_kind( $post->ID, 'note' );
+		$this->assertSame( 'Walked the length of the boardwalk this morning &amp; watched the boats', iw26_kind_title_summary( 'Walked the length of the bo...', $post ) );
+
+		$link = iw26_adjacent_post_link( '', '%link', '%title', $post, 'next' );
+		$this->assertStringContainsString( 'watched the boats', $link );
+		$this->assertStringNotContainsString( '[gallery', $link );
+		$this->assertFalse( has_filter( 'kind_get_the_title_content', 'iw26_kind_title_summary' ), 'Only while building the link.' );
+	}
+
+	/**
 	 * Without an adjacent post, the output is unchanged.
 	 */
 	public function test_adjacent_post_link_no_post() {
