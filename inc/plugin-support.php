@@ -420,7 +420,7 @@ function iw26_get_photo_caption( $post, $mf2 ) {
 	if ( iw26_post_has_title( $post ) ) {
 		$text = sprintf( '<strong class="photogrid-title p-name">%s</strong>', esc_html( get_the_title( $post ) ) );
 	} else {
-		$summary = has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_trim_words( wp_strip_all_tags( $post->post_content ), 12 );
+		$summary = iw26_get_summary_text( $post, 12 );
 		$text    = $summary ? sprintf( '<span class="photogrid-summary %1$s">%2$s</span>', $entry ? 'p-summary' : 'p-name', esc_html( $summary ) ) : '';
 	}
 	$date     = sprintf(
