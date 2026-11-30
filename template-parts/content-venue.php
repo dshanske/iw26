@@ -1,6 +1,8 @@
 <?php
 /**
- * The template part for displaying venues
+ * The template part for a venue (Simple Location): the page's h-card, with its
+ * closure, the venues it is inside and contains, its location and map, its visits
+ * and photos.
  *
  * @package IW26
  * @since 1.0.0
@@ -21,24 +23,25 @@
 			}
 		}
 		?>
-				</h1>
-		
+		</h1>
+		<?php iw26_venue_summary(); ?>
 	</header><!-- .entry-header -->
 
 	<?php iw26_post_thumbnail(); ?>
 
 	<div class="content">
-	<?php
+		<?php
+		if ( ! iw26_has_content() && has_excerpt() ) {
+			the_excerpt();
+		} else {
+			the_content();
+		}
 
-	if ( ! iw26_has_content() && has_excerpt() ) {
-		the_excerpt();
-	} else {
-		the_content();
-	}
-
-	iw26_related_venues();
-
-	?>
+		iw26_venue_location();
+		iw26_venue_children();
+		iw26_venue_visits();
+		iw26_venue_photos();
+		?>
 	</div><!-- .content -->
 
 	<footer class="entry-footer">

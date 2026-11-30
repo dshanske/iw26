@@ -1690,6 +1690,134 @@ header .page-title .svg-icon svg {
   mix-blend-mode: normal;
 }
 
+/*
+ * Venue pages (Simple Location): closure notice, the venues it is inside, the summary
+ * line, location with map and links, places inside it, visits and photos.
+ */
+.venue-closed {
+  background: var(--main-text-color);
+  color: var(--page-background-color);
+  display: inline-block;
+  font-family: var(--font-family-input);
+  font-size: 13px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin: 0 0 1em;
+  padding: 0.25em 0.75em;
+  text-transform: uppercase;
+}
+
+.venue-parents,
+.venue-summary {
+  color: var(--secondary-text-color);
+  font-family: var(--font-family-input);
+  font-size: 13px;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  margin: 0 0 0.75em;
+}
+
+.venue-parents .icon svg {
+  vertical-align: middle;
+  width: 0.875em;
+}
+
+.venue-summary > span + span::before {
+  content: "·";
+  padding: 0 0.5em;
+}
+
+.venue-last-visit {
+  border-bottom: 1px dotted currentColor;
+  cursor: help;
+}
+
+.venue-location,
+.venue-children,
+.venue-visits,
+.venue-photos {
+  margin: 0 0 2.5em;
+}
+
+.venue-location .sloc-display {
+  display: block;
+  margin-bottom: 0.75em;
+}
+
+.venue-location .sloc-map {
+  display: block;
+  height: auto;
+  margin-bottom: 0.75em;
+  max-width: 100%;
+}
+
+.venue-location .sloc-venue-links {
+  list-style: none;
+  margin: 0;
+}
+
+.venue-location .sloc-venue-links li {
+  display: inline;
+}
+
+.venue-location .sloc-venue-links li + li::before {
+  content: "·";
+  padding: 0 0.5em;
+}
+
+.venue-children h2,
+.venue-visits h2,
+.venue-photos h2 {
+  font-size: 19px;
+  font-size: 1.1875rem;
+  margin: 0 0 0.75em;
+}
+
+.venue-children ul,
+.venue-visits ul {
+  list-style: none;
+  margin: 0;
+}
+
+.venue-children li,
+.venue-visits li {
+  border-top: 1px solid var(--border-color);
+  padding: 0.5em 0;
+}
+
+.venue-is-closed .p-name {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+.venue-closed-badge {
+  color: var(--secondary-text-color);
+  font-family: var(--font-family-input);
+  font-size: 12px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.venue-visits time {
+  font-family: var(--font-family-input);
+  font-size: 13px;
+  font-size: 0.8125rem;
+  margin-right: 0.5em;
+}
+
+.venue-visits-more {
+  color: var(--secondary-text-color);
+  font-size: 13px;
+  font-size: 0.8125rem;
+}
+
+/* The photo grid fills the content column on a venue page. */
+.venue-photos .photogrid {
+  margin-left: 0;
+  margin-right: 0;
+}
+
 /*--------------------------------------------------------------
 # Posts and Pages
 --------------------------------------------------------------*/
@@ -2883,19 +3011,6 @@ p > video {
   color: var(--main-text-color);
 }
 
-/* Simple Location: a venue's links, in the entry footer. */
-.entry-footer .sloc-venue-links {
-  display: inline;
-  list-style: none;
-  margin: 0;
-}
-.entry-footer .sloc-venue-links li {
-  display: inline;
-}
-.entry-footer .sloc-venue-links li + li::before {
-  content: ", ";
-}
-
 /* Post Kinds: icons in post meta are sized like the theme's own meta icons. */
 .entry-footer .entry-kind .svg-icon {
   width: 1em;
@@ -3787,8 +3902,6 @@ p > video {
   .full-size-link,
   body:not(.search-results).group-blog .byline,
   body:not(.search-results) .entry-kind,
-  body:not(.search-results) .venue-links,
-  body:not(.search-results) .venue-type,
   body:not(.search-results) .cat-links,
   body:not(.search-results) .series-links,
   body:not(.search-results) .tags-links,

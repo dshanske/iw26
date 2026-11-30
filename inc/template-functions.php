@@ -243,7 +243,8 @@ function iw26_the_content( $content ) {
 	if ( is_feed() ) {
 		return $content;
 	}
-	$wrap = '<div class="entry-content e-content">';
+	// A venue's description is the note of its h-card; anything else is the post's content.
+	$wrap = 'venue' === get_post_type() ? '<div class="entry-content p-note">' : '<div class="entry-content e-content">';
 	if ( empty( $content ) ) {
 		return $content;
 	}

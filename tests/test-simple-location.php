@@ -31,7 +31,11 @@ class Test_IW26_Simple_Location extends WP_UnitTestCase {
 		$this->go_to( get_category_link( 1 ) );
 		$this->assertSame( '', iw26_get_archive_map_url() );
 		ob_start();
-		iw26_related_venues();
+		iw26_venue_summary();
+		iw26_venue_location();
+		iw26_venue_children();
+		iw26_venue_visits();
+		iw26_venue_photos();
 		$this->assertSame( '', ob_get_clean() );
 	}
 
@@ -105,24 +109,6 @@ class Test_IW26_Simple_Location extends WP_UnitTestCase {
 		$types = iw26_get_venue_types( $venue_id );
 		$this->assertStringContainsString( 'href="' . esc_url( get_term_link( $term['term_id'], 'venue_type' ) ) . '"', $types );
 		$this->assertStringContainsString( '>Cafe &amp; Bar</a>', $types );
-	}
-
-	/**
-	 * Check-ins at a venue are listed as an h-feed of h-entry with dt-published.
-	 *
-	 * @group plugins
-	 */
-	public function test_related_venues_checkins() {
-		$venue_id = self::factory()->post->create( array( 'post_type' => 'venue' ) );
-		$checkin  = self::factory()->post->create( array( 'post_date' => '2020-05-04 10:00:00' ) );
-		update_post_meta( $checkin, 'venue_id', $venue_id );
-		$this->go_to( get_permalink( $venue_id ) );
-		the_post();
-		ob_start();
-		iw26_related_venues();
-		$html = ob_get_clean();
-		$this->assertStringContainsString( '<ul class="h-feed venue-checkins">', $html );
-		$this->assertStringContainsString( '<li class="h-entry"><a class="u-url" href="' . esc_url( get_permalink( $checkin ) ) . '"><time class="dt-published" datetime="2020-05-04T10:00:00', $html );
 	}
 
 	/**

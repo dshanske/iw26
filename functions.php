@@ -326,7 +326,8 @@ function iw26_post_thumbnail_sizes_attr( $attr, $attachment, $size ) {
 		} else {
 			$attr['sizes'] = '(max-width: 709px) 85vw, (max-width: 909px) 67vw, (max-width: 1362px) 88vw, 1200px';
 		}
-		$attr['class'] = 'u-featured';
+		// A venue's image is the photo of its h-card; a post's is its featured image.
+		$attr['class'] = 'venue' === get_post_type() ? 'u-photo' : 'u-featured';
 	}
 	return $attr;
 }

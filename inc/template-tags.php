@@ -43,16 +43,9 @@ if ( ! function_exists( 'iw26_entry_meta' ) ) :
 			iw26_entry_taxonomies();
 		}
 
-		echo iw26_get_post_location(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by Simple Location.
-		if ( 'venue' === get_post_type() ) {
-			$venue_links = iw26_get_venue_links();
-			if ( $venue_links ) {
-				echo '<span class="venue-links">' . $venue_links . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by Simple Location.
-			}
-			$venue_types = iw26_get_venue_types();
-			if ( $venue_types ) {
-				echo '<span class="venue-type">' . $venue_types . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in iw26_get_venue_types().
-			}
+		// The venue template shows a venue's location itself.
+		if ( 'venue' !== get_post_type() ) {
+			echo iw26_get_post_location(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by Simple Location.
 		}
 
 		if ( ! is_singular() && ! post_password_required() && ( comments_open() || get_comments_number() ) ) {
@@ -76,46 +69,172 @@ if ( ! function_exists( 'iw26_entry_meta' ) ) :
 endif;
 
 /**
- * Displays a venue's parent venues, its check-ins and its photos.
+ * Displays a venue's closure notice, the venues it is inside, and its summary line:
+ * its type, and how often and how recently it was visited.
+ *
+ * @since 1.0.0
  *
  * @return void
  */
-function iw26_related_venues() {
-	if ( ! class_exists( 'Post_Venue' ) ) {
-		return;
-	}
-	$parents = Post_Venue::get_venue_ancestors();
-	if ( ! empty( $parents ) ) {
-		$return = array();
-		foreach ( array_reverse( $parents ) as $ancestor ) {
-			$return[] = sprintf( '<a href="%1$s" rel="up">%2$s</a>', esc_url( get_permalink( $ancestor ) ), esc_html( get_the_title( $ancestor ) ) );
-		}
-		echo '<ul class="breadcrumbs"><li>' . implode( '</li><li>' . iw26_get_icon( 'next' ) . ' ', $return ) . '</li></ul>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
+function iw26_venue_summary() {
+	$venue_id = get_the_ID();
+	if ( is_callable( array( 'Sloc_Venue_Status', 'closed_html' ) ) ) {
+		echo Sloc_Venue_Status::closed_html( $venue_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by Simple Location.
 	}
 
-	$checkins = Post_Venue::get_venue_posts();
-	if ( ! empty( $checkins ) ) {
-		printf( '<h3>%1$s</h3>', esc_html__( 'Check-ins at this venue', 'iw26' ) );
-		echo '<ul class="h-feed venue-checkins">';
-		foreach ( $checkins as $checkin ) {
-			printf(
-				'<li class="h-entry"><a class="u-url" href="%1$s"><time class="dt-published" datetime="%2$s">%3$s</time></a></li>',
-				esc_url( get_permalink( $checkin ) ),
-				esc_attr( get_the_date( DATE_W3C, $checkin ) ),
-				esc_html( get_the_date( '', $checkin ) )
-			);
+	$parents = iw26_get_venue_parents( $venue_id );
+	if ( $parents ) {
+		$links = array();
+		foreach ( $parents as $parent ) {
+			$links[] = sprintf( '<a href="%1$s" rel="up">%2$s</a>', esc_url( get_permalink( $parent ) ), esc_html( get_the_title( $parent ) ) );
 		}
-		echo '</ul>';
+		printf(
+			'<nav class="venue-parents" aria-label="%1$s"><span class="screen-reader-text">%2$s </span>%3$s</nav>',
+			esc_attr__( 'Inside', 'iw26' ),
+			esc_html__( 'Inside:', 'iw26' ),
+			implode( ' ' . iw26_get_icon( 'next' ) . ' ', $links ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
+		);
 	}
 
-	$gallery = Post_Venue::get_venue_gallery();
-	if ( ! empty( $gallery ) ) {
-		printf( '<h3>%1$s</h3>', esc_html__( 'Photos from this venue', 'iw26' ) );
-		echo $gallery; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Gallery markup from Simple Location.
+	$parts = array();
+	$types = iw26_get_venue_types( $venue_id );
+	if ( $types ) {
+		$parts[] = '<span class="venue-type">' . $types . '</span>';
+	}
+	$visits = iw26_get_venue_visits( $venue_id );
+	$count  = (int) $visits['visits'];
+	if ( $count ) {
+		$visited = sprintf(
+			/* translators: %s: Number of visits. */
+			esc_html( _n( 'Visited %s time', 'Visited %s times', $count, 'iw26' ) ),
+			esc_html( number_format_i18n( $count ) )
+		);
+		$last = $visits['last-visit'] ? iw26_get_relative_time( $visits['last-visit'], 'venue-last-visit' ) : '';
+		if ( $last ) {
+			/* translators: 1: Number of visits, such as "Visited 3 times". 2: Relative time, such as "3 weeks ago". */
+			$visited = sprintf( esc_html__( '%1$s · last visited %2$s', 'iw26' ), $visited, $last );
+		}
+		$parts[] = '<span class="venue-visits-count">' . $visited . '</span>';
+	}
+	if ( $parts ) {
+		echo '<p class="venue-summary">' . implode( ' ', $parts ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
 	}
 }
 
+/**
+ * Displays a venue's location: its address, its map when the location is public, and its links.
+ *
+ * @since 1.0.0
+ *
+ * @return void
+ */
+function iw26_venue_location() {
+	$venue_id = get_the_ID();
+	$location = iw26_get_post_location( $venue_id );
+	// Simple Location only draws a map for a public location.
+	$map   = function_exists( 'get_post_map' ) ? (string) get_post_map( $venue_id ) : '';
+	$links = iw26_get_venue_links( $venue_id );
+	if ( ! $location && ! $map && ! $links ) {
+		return;
+	}
+	echo '<section class="venue-location">';
+	echo $location . $map . $links; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by Simple Location.
+	echo '</section>';
+}
 
+/**
+ * Displays the venues inside a venue, as nested h-cards, marking those that have closed.
+ *
+ * @since 1.0.0
+ *
+ * @return void
+ */
+function iw26_venue_children() {
+	$children = iw26_get_venue_children( get_the_ID() );
+	if ( ! $children ) {
+		return;
+	}
+	printf( '<section class="venue-children"><h2>%s</h2><ul>', esc_html__( 'Places here', 'iw26' ) );
+	foreach ( $children as $child ) {
+		printf(
+			'<li class="h-card%1$s"><a class="u-url p-name" href="%2$s">%3$s</a>%4$s</li>',
+			iw26_venue_is_closed( $child ) ? ' venue-is-closed' : '',
+			esc_url( get_permalink( $child ) ),
+			esc_html( get_the_title( $child ) ),
+			iw26_venue_is_closed( $child ) ? ' <span class="venue-closed-badge">' . esc_html__( 'Closed', 'iw26' ) . '</span>' : ''
+		);
+	}
+	echo '</ul></section>';
+}
+
+/**
+ * Displays the latest visits to a venue that anyone may see, as an h-feed of h-entry.
+ *
+ * @since 1.0.0
+ *
+ * @param int $limit Optional. Most visits shown. Default 20.
+ * @return void
+ */
+function iw26_venue_visits( $limit = 20 ) {
+	$venue_id = get_the_ID();
+	$posts    = iw26_get_venue_visit_posts( $venue_id, $limit );
+	if ( ! $posts ) {
+		return;
+	}
+	echo '<section class="venue-visits h-feed">';
+	printf( '<h2 class="p-name">%s</h2>', esc_html__( 'Check-ins', 'iw26' ) );
+	$total = iw26_get_venue_visits( $venue_id )['visits'];
+	if ( $total > count( $posts ) ) {
+		printf(
+			'<p class="venue-visits-more">%s</p>',
+			/* translators: 1: Number shown. 2: Total number of visits. */
+			esc_html( sprintf( __( 'The latest %1$s of %2$s.', 'iw26' ), number_format_i18n( count( $posts ) ), number_format_i18n( $total ) ) )
+		);
+	}
+	echo '<ul>';
+	foreach ( $posts as $post_id ) {
+		$post = get_post( $post_id );
+		if ( iw26_post_has_title( $post ) ) {
+			$text = sprintf( '<span class="p-name">%s</span>', esc_html( get_the_title( $post ) ) );
+		} else {
+			$summary = has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_trim_words( wp_strip_all_tags( $post->post_content ), 15 );
+			$text    = $summary ? sprintf( '<span class="p-summary">%s</span>', esc_html( $summary ) ) : '';
+		}
+		printf(
+			'<li class="h-entry"><a class="u-url" href="%1$s"><time class="dt-published" datetime="%2$s">%3$s</time></a> %4$s</li>',
+			esc_url( get_permalink( $post ) ),
+			esc_attr( get_the_date( DATE_W3C, $post ) ),
+			esc_html( get_the_date( '', $post ) ),
+			$text // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
+		);
+	}
+	echo '</ul></section>';
+}
+
+/**
+ * Displays the photos taken at a venue that anyone may see, in the photo grid.
+ *
+ * @since 1.0.0
+ *
+ * @return void
+ */
+function iw26_venue_photos() {
+	$items = array();
+	foreach ( iw26_get_venue_photos( get_the_ID() ) as $photo ) {
+		$post = get_post( wp_get_post_parent_id( $photo ) );
+		if ( $post ) {
+			$items[] = array(
+				'photo' => $photo,
+				'post'  => $post,
+				'mf2'   => 'item',
+			);
+		}
+	}
+	$grid = iw26_get_photo_grid( $items );
+	if ( $grid ) {
+		printf( '<section class="venue-photos"><h2>%s</h2>%s</section>', esc_html__( 'Photos', 'iw26' ), $grid ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in iw26_get_photo_grid().
+	}
+}
 
 /**
  * Returns when an image attachment was taken.
