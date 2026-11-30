@@ -204,25 +204,41 @@ function iw26_javascript_detection() {
 add_action( 'wp_head', 'iw26_javascript_detection', 0 );
 
 /**
+ * Returns the version for one of the theme's files: its modification time.
+ *
+ * The URL then changes whenever the file does, so browsers and caches that keep
+ * assets for a long time fetch the new file. Falls back to the theme version.
+ *
+ * @since 1.0.0
+ *
+ * @param string $file Path relative to the theme, such as 'css/default.min.css'.
+ * @return string
+ */
+function iw26_asset_version( $file ) {
+	$path = get_theme_file_path( $file );
+	return file_exists( $path ) ? (string) filemtime( $path ) : (string) wp_get_theme()->get( 'Version' );
+}
+
+/**
  * Enqueues scripts and styles.
  *
  * @since 1.0.0
  */
 function iw26_scripts() {
 	// Theme stylesheet.
-	wp_enqueue_style( 'iw26-style', get_theme_file_uri() . '/css/default.min.css', array(), wp_get_theme()->get( 'Version' ) );
+	wp_enqueue_style( 'iw26-style', get_theme_file_uri() . '/css/default.min.css', array(), iw26_asset_version( 'css/default.min.css' ) );
 
-	wp_enqueue_script( 'iw26-skip-link-focus-fix', get_theme_file_uri() . '/js/skip-link-focus-fix.js', array(), wp_get_theme()->get( 'Version' ), true );
+	wp_enqueue_script( 'iw26-skip-link-focus-fix', get_theme_file_uri() . '/js/skip-link-focus-fix.js', array(), iw26_asset_version( 'js/skip-link-focus-fix.js' ), true );
 
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
 		wp_enqueue_script( 'comment-reply' );
 	}
 
 	if ( is_singular() && wp_attachment_is_image() ) {
-		wp_enqueue_script( 'iw26-keyboard-image-navigation', get_theme_file_uri() . '/js/keyboard-image-navigation.js', array( 'jquery' ), wp_get_theme()->get( 'Version' ), true );
+		wp_enqueue_script( 'iw26-keyboard-image-navigation', get_theme_file_uri() . '/js/keyboard-image-navigation.js', array( 'jquery' ), iw26_asset_version( 'js/keyboard-image-navigation.js' ), true );
 	}
 
-	wp_enqueue_script( 'iw26-script', get_theme_file_uri() . '/js/functions.js', array( 'jquery' ), wp_get_theme()->get( 'Version' ), true );
+	wp_enqueue_script( 'iw26-script', get_theme_file_uri() . '/js/functions.js', array( 'jquery' ), iw26_asset_version( 'js/functions.js' ), true );
 
 	wp_localize_script(
 		'iw26-script',
