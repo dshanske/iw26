@@ -2146,8 +2146,10 @@ body:not(.search-results) .entry-summary > :last-child,
   color: var(--link-color);
 }
 
+/* A gap between details on one line: empty content, so the padding renders without a "/". */
 .page .entry-header > span:not(:last-child)::after,
 .entry-footer > span:not(:last-child)::after {
+  content: "";
   display: inline-block;
   opacity: 0.7;
   padding: 0 0.538461538em;
