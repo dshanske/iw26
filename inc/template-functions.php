@@ -727,7 +727,8 @@ function iw26_content_has_thumbnail( $post = null ) {
  * Adds the large image's URL, srcset and size to gallery links, for the gallery viewer.
  *
  * Galleries build their links with wp_get_attachment_link(), whether they link to the
- * file or to the attachment page. Without the viewer the links work as before.
+ * file or to the attachment page. Only links inside a gallery get the data (see
+ * iw26_in_gallery()). Without the viewer the links work as before.
  *
  * @since 1.0.0
  *
@@ -736,7 +737,7 @@ function iw26_content_has_thumbnail( $post = null ) {
  * @return string
  */
 function iw26_gallery_link_data( $html, $post_id ) {
-	if ( ! wp_attachment_is_image( $post_id ) || 0 !== strpos( ltrim( $html ), '<a ' ) ) {
+	if ( ! iw26_in_gallery() || ! wp_attachment_is_image( $post_id ) || 0 !== strpos( ltrim( $html ), '<a ' ) ) {
 		return $html;
 	}
 	$large = wp_get_attachment_image_src( $post_id, 'large' );
@@ -817,6 +818,42 @@ add_filter( 'wp_get_attachment_link', 'iw26_gallery_link_data', 10, 2 );
  */
 function iw26_gallery_enqueue( $output ) {
 	wp_enqueue_script( 'iw26-gallery' );
+	iw26_in_gallery( true );
 	return $output;
 }
 add_filter( 'post_gallery', 'iw26_gallery_enqueue' );
+
+/**
+ * Whether a gallery shortcode is rendering, so attachment links belong to it.
+ *
+ * Set from post_gallery as each gallery starts, cleared once its shortcode has rendered.
+ *
+ * @since 1.0.0
+ *
+ * @param bool|null $set True or false to set the state; null to only read it.
+ * @return bool
+ */
+function iw26_in_gallery( $set = null ) {
+	static $in_gallery = false;
+	if ( null !== $set ) {
+		$in_gallery = (bool) $set;
+	}
+	return $in_gallery;
+}
+
+/**
+ * Marks the end of a gallery shortcode, so later attachment links get no viewer data.
+ *
+ * @since 1.0.0
+ *
+ * @param string $output Shortcode output.
+ * @param string $tag    Shortcode name.
+ * @return string
+ */
+function iw26_gallery_end( $output, $tag ) {
+	if ( 'gallery' === $tag ) {
+		iw26_in_gallery( false );
+	}
+	return $output;
+}
+add_filter( 'do_shortcode_tag', 'iw26_gallery_end', 10, 2 );

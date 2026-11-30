@@ -6,9 +6,17 @@
  */
 
 /**
- * Tests iw26_gallery_link_data() and iw26_gallery_enqueue().
+ * Tests iw26_gallery_link_data(), iw26_gallery_enqueue(), iw26_in_gallery() and iw26_gallery_end().
  */
 class Test_IW26_Gallery extends WP_UnitTestCase {
+
+	/**
+	 * Leaves no gallery open for the next test.
+	 */
+	public function tear_down() {
+		iw26_in_gallery( false );
+		parent::tear_down();
+	}
 
 	/**
 	 * Creates a post with a gallery of two images.
@@ -60,6 +68,32 @@ class Test_IW26_Gallery extends WP_UnitTestCase {
 	public function test_unlinked_gallery() {
 		list( $post_id ) = $this->create_gallery_post( 'none' );
 		$this->assertStringNotContainsString( 'data-iw26-full', do_shortcode( get_post( $post_id )->post_content ) );
+	}
+
+	/**
+	 * Attachment links outside a gallery, such as the previous and next image links on
+	 * attachment pages, get no viewer data, before or after a gallery renders.
+	 */
+	public function test_links_outside_galleries() {
+		list( $post_id, $ids ) = $this->create_gallery_post();
+		$this->assertFalse( iw26_in_gallery() );
+		$this->assertStringNotContainsString( 'data-iw26-', wp_get_attachment_link( $ids[0], 'thumbnail', true, false, 'Previous Image' ) );
+
+		$this->assertStringContainsString( 'data-iw26-full', do_shortcode( get_post( $post_id )->post_content ) );
+		$this->assertFalse( iw26_in_gallery(), 'The gallery is closed once rendered.' );
+		$this->assertStringNotContainsString( 'data-iw26-', wp_get_attachment_link( $ids[0], 'thumbnail', true ) );
+	}
+
+	/**
+	 * The gallery state holds until changed; other shortcodes don't close it.
+	 */
+	public function test_in_gallery_state() {
+		$this->assertTrue( iw26_in_gallery( true ) );
+		$this->assertTrue( iw26_in_gallery() );
+		$this->assertSame( 'x', iw26_gallery_end( 'x', 'caption' ) );
+		$this->assertTrue( iw26_in_gallery() );
+		$this->assertSame( 'y', iw26_gallery_end( 'y', 'gallery' ) );
+		$this->assertFalse( iw26_in_gallery() );
 	}
 
 	/**
@@ -135,7 +169,7 @@ class Test_IW26_Gallery extends WP_UnitTestCase {
 		$this->assertSame( get_permalink( $post_id ), $details['post'] );
 		$this->assertSame( 'Trip to the coast', $details['post-title'] );
 
-		$link = wp_get_attachment_link( $photo );
+		$link = do_shortcode( '[gallery link="file" ids="' . $photo . '"]' );
 		$this->assertStringContainsString( 'data-iw26-credit="Jo Example"', $link );
 		$this->assertStringContainsString( 'data-iw26-post="' . esc_url( get_permalink( $post_id ) ) . '"', $link );
 	}
