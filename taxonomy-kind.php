@@ -16,6 +16,7 @@ get_header(); ?>
 			<?php
 					$iw26_term = get_queried_object();
 					the_archive_title( '<h1 class="page-title p-name">' . Kind_Taxonomy::get_icon( $iw26_term->slug ), '</h1>' );
+					iw26_the_archive_map_link();
 					the_archive_description( '<div class="taxonomy-description p-summary">', '</div>' );
 					iw26_the_archive_feed_url();
 
