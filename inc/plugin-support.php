@@ -199,6 +199,68 @@ function iw26_get_archive_map_url() {
 }
 
 /**
+ * Whether any post listed on the current page has a public location with coordinates.
+ *
+ * Simple Location's map view plots the same posts. Uses the posts and meta already loaded.
+ *
+ * @since 1.0.0
+ *
+ * @return bool
+ */
+function iw26_archive_has_public_location() {
+	global $wp_query;
+	if ( ! function_exists( 'get_post_geodata' ) || ! $wp_query instanceof WP_Query ) {
+		return false;
+	}
+	foreach ( (array) $wp_query->posts as $post ) {
+		$id = $post instanceof WP_Post ? $post->ID : (int) $post;
+		if ( 'public' === get_post_geodata( $id, 'visibility' )
+			&& is_numeric( get_post_geodata( $id, 'latitude' ) )
+			&& is_numeric( get_post_geodata( $id, 'longitude' ) ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Returns the link to the current archive's map view, when there is a map to show.
+ *
+ * Needs a map provider in Simple Location (without one its map endpoint shows the plain
+ * archive) and a post on the page with a public location.
+ *
+ * @since 1.0.0
+ *
+ * @return string Link HTML, or an empty string.
+ */
+function iw26_get_archive_map_link() {
+	if ( ! class_exists( 'Loc_Config' ) || ! Loc_Config::map_provider() || ! iw26_archive_has_public_location() ) {
+		return '';
+	}
+	$url = iw26_get_archive_map_url();
+	if ( ! $url ) {
+		return '';
+	}
+	return sprintf(
+		'<a class="archive-map-link" href="%1$s">%2$s<span>%3$s</span></a>',
+		esc_url( $url ),
+		iw26_get_icon( 'location' ),
+		esc_html__( 'View map', 'iw26' )
+	);
+}
+
+/**
+ * Displays the link to the current archive's map view, when there is a map to show.
+ *
+ * @since 1.0.0
+ *
+ * @return void
+ */
+function iw26_the_archive_map_link() {
+	echo iw26_get_archive_map_link(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped when built.
+}
+
+/**
  * Returns a post's syndication links (Syndication Links), marked up as u-syndication.
  *
  * The plugin's display settings still apply: links the site hides stay hidden, as

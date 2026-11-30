@@ -17,6 +17,7 @@ get_header(); ?>
 			<header class="page-header">
 			<?php
 			iw26_the_author_hcard( get_queried_object_id(), array( 'me' => false ) );
+			iw26_the_archive_map_link();
 			// The h-card stands in for the archive title, so the h-feed's name and URL are data.
 			printf( '<data class="p-name" value="%s"></data>', esc_attr( wp_strip_all_tags( get_the_archive_title() ) ) );
 			iw26_the_archive_feed_url();

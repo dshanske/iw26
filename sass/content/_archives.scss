@@ -35,6 +35,60 @@ header {
 	}
 }
 
+/*
+ * Archive headers: the title shares its line with the map link on wide screens, and
+ * everything else takes a line of its own. Headers without a map link look as before.
+ */
+.page-header {
+	align-items: baseline;
+	column-gap: 1em;
+	display: flex;
+	flex-wrap: wrap;
+
+	> * {
+		flex: 0 0 100%;
+		min-width: 0;
+	}
+}
+
+/* Styled like the entry meta. */
+.archive-map-link {
+	box-shadow: none;
+	color: var(--secondary-text-color);
+	font-family: var(--font-family-input);
+	font-size: 13px;
+	font-size: 0.8125rem;
+	line-height: 1.6153846154;
+	margin-bottom: 1em;
+	text-decoration: none;
+
+	.icon {
+		margin-right: 0.375em;
+	}
+
+	&:hover,
+	&:focus {
+		color: var(--link-color);
+	}
+
+	&:hover span,
+	&:focus span {
+		text-decoration: underline;
+	}
+}
+
+@media screen and (min-width: 44.375em) {
+
+	.page-header > .page-title {
+		flex: 1 1 0;
+	}
+
+	.page-header > .archive-map-link {
+		flex: 0 0 auto;
+		margin-left: auto;
+	}
+}
+
 /* The front page's recent posts: each line lines up whether or not it has a kind icon. */
 .front-page-list {
 	list-style: none;
