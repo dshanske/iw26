@@ -79,7 +79,20 @@ jobs:
           php-version: '8.3'
           coverage: none
           extensions: mysqli
-          tools: wp-cli
+
+      # setup-php's wp-cli tool fails intermittently ("Could not setup wp-cli"),
+      # so download the official phar directly, with retries.
+      - name: Install WP-CLI
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -sSfL --retry 5 --retry-delay 5 --retry-all-errors \
+            https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
+            -o "$RUNNER_TEMP/bin/wp"
+          chmod +x "$RUNNER_TEMP/bin/wp"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Check WP-CLI
+        run: wp --info
 
       - run: mkdir -p "$RUNNER_TEMP/wordpress"
 
