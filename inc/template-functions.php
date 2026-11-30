@@ -698,3 +698,51 @@ function iw26_content_has_thumbnail( $post = null ) {
 	$info = pathinfo( $file );
 	return (bool) preg_match( '/' . preg_quote( $info['filename'], '/' ) . '(-\d+x\d+)?\.' . preg_quote( $info['extension'], '/' ) . '\b/', $post->post_content );
 }
+
+/**
+ * Adds the large image's URL, srcset and size to gallery links, for the gallery viewer.
+ *
+ * Galleries build their links with wp_get_attachment_link(), whether they link to the
+ * file or to the attachment page. Without the viewer the links work as before.
+ *
+ * @since 1.0.0
+ *
+ * @param string $html    The attachment link HTML.
+ * @param int    $post_id Attachment ID.
+ * @return string
+ */
+function iw26_gallery_link_data( $html, $post_id ) {
+	if ( ! wp_attachment_is_image( $post_id ) || 0 !== strpos( ltrim( $html ), '<a ' ) ) {
+		return $html;
+	}
+	$large = wp_get_attachment_image_src( $post_id, 'large' );
+	if ( ! $large ) {
+		return $html;
+	}
+	$data = sprintf(
+		'<a data-iw26-full="%1$s" data-iw26-srcset="%2$s" data-iw26-width="%3$d" data-iw26-height="%4$d" ',
+		esc_url( $large[0] ),
+		esc_attr( (string) wp_get_attachment_image_srcset( $post_id, 'large' ) ),
+		(int) $large[1],
+		(int) $large[2]
+	);
+	return preg_replace( '/^(\s*)<a /', '$1' . $data, $html, 1 );
+}
+add_filter( 'wp_get_attachment_link', 'iw26_gallery_link_data', 10, 2 );
+
+/**
+ * Loads the gallery viewer on pages that show a gallery.
+ *
+ * Hooked to post_gallery, which runs as each gallery shortcode renders; the output is
+ * left to core.
+ *
+ * @since 1.0.0
+ *
+ * @param string $output Gallery output; empty unless something replaces the gallery.
+ * @return string
+ */
+function iw26_gallery_enqueue( $output ) {
+	wp_enqueue_script( 'iw26-gallery' );
+	return $output;
+}
+add_filter( 'post_gallery', 'iw26_gallery_enqueue' );

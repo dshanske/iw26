@@ -2699,54 +2699,79 @@ p > video {
 /*--------------------------------------------------------------
 # Galleries
 --------------------------------------------------------------*/
+/* Galleries (the gallery shortcode): a grid of the gallery's columns. */
 .gallery {
-  margin: 0 -1.1666667% 1.75em;
+  display: grid;
+  gap: 0.875em;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 1.75em;
 }
 
+.gallery-columns-1 {
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+
+.gallery-columns-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.gallery-columns-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.gallery-columns-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.gallery-columns-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.gallery-columns-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.gallery-columns-7 {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.gallery-columns-8 {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.gallery-columns-9 {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+
+/* Many columns are too narrow on small screens. */
+@media screen and (max-width: 44.375em) {
+  .gallery-columns-4,
+  .gallery-columns-5,
+  .gallery-columns-6,
+  .gallery-columns-7,
+  .gallery-columns-8,
+  .gallery-columns-9 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 .gallery-item {
-  display: inline-block;
-  max-width: 33.33%;
-  padding: 0 1.1400652% 2.2801304%;
+  margin: 0;
   text-align: center;
-  vertical-align: top;
-  width: 100%;
 }
 
-.gallery-columns-1 .gallery-item {
-  max-width: 100%;
-  margin: auto;
+.gallery-icon a {
+  display: block;
 }
 
-.gallery-columns-2 .gallery-item {
-  max-width: 50%;
-}
-
-.gallery-columns-4 .gallery-item {
-  max-width: 25%;
-}
-
-.gallery-columns-5 .gallery-item {
-  max-width: 20%;
-}
-
-.gallery-columns-6 .gallery-item {
-  max-width: 16.66%;
-}
-
-.gallery-columns-7 .gallery-item {
-  max-width: 14.28%;
-}
-
-.gallery-columns-8 .gallery-item {
-  max-width: 12.5%;
-}
-
-.gallery-columns-9 .gallery-item {
-  max-width: 11.11%;
+.gallery-icon a[data-iw26-full] {
+  cursor: zoom-in;
 }
 
 .gallery-icon img {
+  display: block;
+  height: auto;
   margin: 0 auto;
+  width: 100%;
 }
 
 .gallery-caption {
@@ -2766,6 +2791,114 @@ p > video {
   display: none;
 }
 
+/*
+ * Gallery viewer (js/gallery.js): a native <dialog> showing the large image, with
+ * previous and next buttons, its caption and position.
+ */
+.gallery-viewer {
+  background: transparent;
+  border: 0;
+  color: #fff;
+  height: 100%;
+  margin: 0;
+  max-height: none;
+  max-width: none;
+  padding: 3.5em 3.5em 2em;
+  width: 100%;
+}
+
+.gallery-viewer::backdrop {
+  background: rgba(0, 0, 0, 0.95);
+}
+
+.gallery-viewer figure {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: center;
+  margin: 0;
+}
+
+.gallery-viewer img {
+  height: auto;
+  max-height: calc(100% - 3em);
+  max-width: 100%;
+  object-fit: contain;
+  width: auto;
+}
+
+.gallery-viewer figcaption {
+  font-family: var(--font-family-input);
+  font-size: 14px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  margin-top: 0.75em;
+  max-width: 50em;
+  text-align: center;
+}
+
+.gallery-viewer-position {
+  font-family: var(--font-family-input);
+  font-size: 13px;
+  font-size: 0.8125rem;
+  left: 0;
+  margin: 0;
+  opacity: 0.8;
+  position: absolute;
+  text-align: center;
+  top: 1.25em;
+  width: 100%;
+}
+
+.gallery-viewer button {
+  background: rgba(0, 0, 0, 0.4);
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 28px;
+  height: 1.75em;
+  line-height: 1;
+  padding: 0;
+  position: absolute;
+  width: 1.75em;
+}
+
+.gallery-viewer button:hover,
+.gallery-viewer button:focus {
+  background: rgba(255, 255, 255, 0.2);
+  outline: 2px solid #fff;
+}
+
+.gallery-viewer-previous,
+.gallery-viewer-next {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.gallery-viewer-previous {
+  left: 0.5em;
+}
+
+.gallery-viewer-next {
+  right: 0.5em;
+}
+
+.gallery-viewer-close {
+  right: 0.5em;
+  top: 0.5em;
+}
+
+.gallery-viewer button[hidden] {
+  display: none;
+}
+
+/* Keep the viewer usable on small screens: the buttons overlap the image edges. */
+@media screen and (max-width: 44.375em) {
+  .gallery-viewer {
+    padding: 3em 0.5em 1.5em;
+  }
+}
 /*--------------------------------------------------------------
 # Photo Grid
 --------------------------------------------------------------*/

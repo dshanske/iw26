@@ -238,6 +238,21 @@ function iw26_scripts() {
 		wp_enqueue_script( 'iw26-keyboard-image-navigation', get_theme_file_uri() . '/js/keyboard-image-navigation.js', array( 'jquery' ), iw26_asset_version( 'js/keyboard-image-navigation.js' ), true );
 	}
 
+	// The gallery viewer; queued by iw26_gallery_enqueue() when a gallery renders.
+	wp_register_script( 'iw26-gallery', get_theme_file_uri() . '/js/gallery.js', array(), iw26_asset_version( 'js/gallery.js' ), true );
+	wp_localize_script(
+		'iw26-gallery',
+		'iw26Gallery',
+		array(
+			'label'    => __( 'Image viewer', 'iw26' ),
+			'close'    => __( 'Close', 'iw26' ),
+			'previous' => __( 'Previous image', 'iw26' ),
+			'next'     => __( 'Next image', 'iw26' ),
+			/* translators: 1: Number of the image shown. 2: Number of images in the gallery. */
+			'position' => __( '%1$s of %2$s', 'iw26' ),
+		)
+	);
+
 	wp_enqueue_script( 'iw26-script', get_theme_file_uri() . '/js/functions.js', array( 'jquery' ), iw26_asset_version( 'js/functions.js' ), true );
 
 	wp_localize_script(
