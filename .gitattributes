@@ -9,5 +9,4 @@
 /phpcs.xml export-ignore
 /composer.json export-ignore
 /composer.lock export-ignore
-/CLAUDE.md export-ignore
 /readme.md export-ignore
