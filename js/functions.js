@@ -1,109 +1,122 @@
-/* global ScreenReaderText */
 /**
- * Theme functions file.
+ * Primary menu: the menu toggle on small screens, dropdown buttons for submenus, and
+ * submenu access by touch and keyboard. Plain JavaScript, no dependencies.
  *
- * Contains handlers for navigation and widget area.
+ * Strings and the dropdown icon come from wp_localize_script() as screenReaderText.
  */
+( function () {
+	'use strict';
 
-(function( $ ) {
-	var masthead, menuToggle, siteNavContain, siteNavigation;
+	var strings = window.screenReaderText || {};
+	var navigation = document.querySelector( '.main-navigation' );
+	if ( ! navigation ) {
+		return;
+	}
+	var parentLinks = '.menu-item-has-children > a, .page_item_has_children > a';
 
-	function initMainNavigation( container ) {
-
-		// Add dropdown toggle that displays child menu items.
-		var dropdownToggle = $( '<button />', { 'class': 'dropdown-toggle', 'aria-expanded': false })
-			.append( screenReaderText.icon )
-			.append( $( '<span />', { 'class': 'screen-reader-text', text: screenReaderText.expand }) );
-
-		container.find( '.menu-item-has-children > a, .page_item_has_children > a' ).after( dropdownToggle );
-
-		// Set the active submenu dropdown toggle button initial state.
-		container.find( '.current-menu-ancestor > button' )
-			.addClass( 'toggled-on' )
-			.attr( 'aria-expanded', 'true' )
-			.find( '.screen-reader-text' )
-			.text( screenReaderText.collapse );
-		// Set the active submenu initial state.
-		container.find( '.current-menu-ancestor > .sub-menu' ).addClass( 'toggled-on' );
-
-		container.find( '.dropdown-toggle' ).on( 'click', function( e ) {
-			var _this = $( this ),
-				screenReaderSpan = _this.find( '.screen-reader-text' );
-
-			e.preventDefault();
-			_this.toggleClass( 'toggled-on' );
-			_this.next( '.children, .sub-menu' ).toggleClass( 'toggled-on' );
-
-			_this.attr( 'aria-expanded', _this.attr( 'aria-expanded' ) === 'false' ? 'true' : 'false' );
-
-			screenReaderSpan.text( screenReaderSpan.text() === screenReaderText.expand ? screenReaderText.collapse : screenReaderText.expand );
-		});
+	// A button after each parent item's link that shows and hides its submenu.
+	function dropdownToggle( expanded ) {
+		var button = document.createElement( 'button' );
+		button.className = 'dropdown-toggle' + ( expanded ? ' toggled-on' : '' );
+		button.setAttribute( 'aria-expanded', expanded ? 'true' : 'false' );
+		// The icon is the theme's own SVG markup.
+		button.innerHTML = strings.icon || '';
+		var label = document.createElement( 'span' );
+		label.className = 'screen-reader-text';
+		label.textContent = expanded ? strings.collapse : strings.expand;
+		button.appendChild( label );
+		return button;
 	}
 
-	initMainNavigation( $( '.main-navigation' ) );
+	navigation.querySelectorAll( parentLinks ).forEach( function ( link ) {
+		var item = link.parentElement;
+		var current = item.classList.contains( 'current-menu-ancestor' );
+		var submenu = item.querySelector( ':scope > .sub-menu, :scope > .children' );
+		if ( current && submenu ) {
+			submenu.classList.add( 'toggled-on' );
+		}
+		link.after( dropdownToggle( current ) );
+	} );
 
-	masthead       = $( '#masthead' );
-	menuToggle     = masthead.find( '.menu-toggle' );
-	siteNavContain = masthead.find( '.main-navigation' );
-	siteNavigation = masthead.find( '.main-navigation > div > ul' );
-
-	// Enable menuToggle.
-	(function() {
-
-		// Return early if menuToggle is missing.
-		if ( ! menuToggle.length ) {
+	navigation.addEventListener( 'click', function ( event ) {
+		var button = event.target.closest( '.dropdown-toggle' );
+		if ( ! button ) {
 			return;
 		}
-
-		// Add an initial value for the attribute.
-		menuToggle.attr( 'aria-expanded', 'false' );
-
-		menuToggle.on( 'click.twentysixteen', function() {
-			siteNavContain.toggleClass( 'toggled-on' );
-
-			$( this ).attr( 'aria-expanded', siteNavContain.hasClass( 'toggled-on' ) );
-		});
-	})();
-
-	// Fix sub-menus for touch devices and better focus for hidden submenu items for accessibility.
-	(function() {
-		if ( ! siteNavigation.length || ! siteNavigation.children().length ) {
-			return;
+		event.preventDefault();
+		var expanded = 'true' !== button.getAttribute( 'aria-expanded' );
+		button.classList.toggle( 'toggled-on', expanded );
+		button.setAttribute( 'aria-expanded', expanded ? 'true' : 'false' );
+		var submenu = button.nextElementSibling;
+		if ( submenu && submenu.matches( '.children, .sub-menu' ) ) {
+			submenu.classList.toggle( 'toggled-on', expanded );
 		}
+		var label = button.querySelector( '.screen-reader-text' );
+		if ( label ) {
+			label.textContent = expanded ? strings.collapse : strings.expand;
+		}
+	} );
 
-		// Toggle `focus` class to allow submenu access on tablets.
-		function toggleFocusClassTouchScreen() {
-			if ( 'none' === $( '.menu-toggle' ).css( 'display' ) ) {
+	// The menu toggle on small screens.
+	var menuToggle = document.querySelector( '#masthead .menu-toggle' );
+	if ( menuToggle ) {
+		menuToggle.setAttribute( 'aria-expanded', 'false' );
+		menuToggle.addEventListener( 'click', function () {
+			var open = navigation.classList.toggle( 'toggled-on' );
+			menuToggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+		} );
+	}
 
-				$( document.body ).on( 'touchstart.twentysixteen', function( e ) {
-					if ( ! $( e.target ).closest( '.main-navigation li' ).length ) {
-						$( '.main-navigation li' ).removeClass( 'focus' );
-					}
-				});
+	var menu = navigation.querySelector( ':scope > div > ul' );
+	if ( ! menu || ! menu.children.length ) {
+		return;
+	}
 
-				siteNavigation.find( '.menu-item-has-children > a, .page_item_has_children > a' )
-					.on( 'touchstart.twentysixteen', function( e ) {
-						var el = $( this ).parent( 'li' );
-
-						if ( ! el.hasClass( 'focus' ) ) {
-							e.preventDefault();
-							el.toggleClass( 'focus' );
-							el.siblings( '.focus' ).removeClass( 'focus' );
-						}
-					});
-
-			} else {
-				siteNavigation.find( '.menu-item-has-children > a, .page_item_has_children > a' ).unbind( 'touchstart.twentysixteen' );
+	// Keyboard: keep a parent item open while focus is inside it.
+	menu.querySelectorAll( 'a' ).forEach( function ( link ) {
+		function toggleFocus() {
+			var item = link.parentElement;
+			while ( item && item !== menu ) {
+				if ( item.matches( '.menu-item, .page_item' ) ) {
+					item.classList.toggle( 'focus' );
+				}
+				item = item.parentElement;
 			}
 		}
+		link.addEventListener( 'focus', toggleFocus );
+		link.addEventListener( 'blur', toggleFocus );
+	} );
 
-		if ( 'ontouchstart' in window ) {
-			$( window ).on( 'resize.twentysixteen', toggleFocusClassTouchScreen );
-			toggleFocusClassTouchScreen();
+	// Touch screens with the full menu showing: the first tap on a parent opens its
+	// submenu, the second follows the link; a tap elsewhere closes it.
+	if ( ! ( 'ontouchstart' in window ) ) {
+		return;
+	}
+	function fullMenuShowing() {
+		return ! menuToggle || 'none' === window.getComputedStyle( menuToggle ).display;
+	}
+	document.body.addEventListener( 'touchstart', function ( event ) {
+		if ( ! fullMenuShowing() ) {
+			return;
 		}
-
-		siteNavigation.find( 'a' ).on( 'focus.twentysixteen blur.twentysixteen', function() {
-			$( this ).parents( '.menu-item, .page_item' ).toggleClass( 'focus' );
-		});
-	})();
-})( jQuery );
+		var link = event.target.closest( parentLinks );
+		if ( link && menu.contains( link ) ) {
+			var item = link.parentElement;
+			if ( ! item.classList.contains( 'focus' ) ) {
+				event.preventDefault();
+				item.classList.add( 'focus' );
+				Array.prototype.forEach.call( item.parentElement.children, function ( sibling ) {
+					if ( sibling !== item ) {
+						sibling.classList.remove( 'focus' );
+					}
+				} );
+			}
+			return;
+		}
+		if ( ! event.target.closest( '.main-navigation li' ) ) {
+			navigation.querySelectorAll( 'li.focus' ).forEach( function ( item ) {
+				item.classList.remove( 'focus' );
+			} );
+		}
+	}, { passive: false } );
+}() );
