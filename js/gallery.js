@@ -36,9 +36,59 @@
 	var figure = document.createElement( 'figure' );
 	var image = document.createElement( 'img' );
 	image.decoding = 'async';
+	// Beside the image on wide screens, below it on small ones: caption, then details.
 	var caption = document.createElement( 'figcaption' );
+	var captionText = document.createElement( 'p' );
+	captionText.className = 'gallery-viewer-caption';
+	var details = document.createElement( 'ul' );
+	details.className = 'gallery-viewer-details';
+	caption.appendChild( captionText );
+	caption.appendChild( details );
 	figure.appendChild( image );
 	figure.appendChild( caption );
+
+	function detail( className, child ) {
+		var item = document.createElement( 'li' );
+		item.className = className;
+		item.appendChild( child );
+		details.appendChild( item );
+	}
+
+	function format( template, value ) {
+		return ( template || '%s' ).replace( '%s', value );
+	}
+
+	// Lists what is known about the photo, from the link's data-iw26-* attributes.
+	function showDetails( data ) {
+		details.textContent = '';
+		if ( data.iw26Taken && data.iw26TakenText ) {
+			var time = document.createElement( 'time' );
+			time.dateTime = data.iw26Taken;
+			time.textContent = data.iw26TakenText;
+			var taken = document.createElement( 'span' );
+			var parts = ( strings.taken || 'Taken %s' ).split( '%s' );
+			taken.appendChild( document.createTextNode( parts[ 0 ] ) );
+			taken.appendChild( time );
+			taken.appendChild( document.createTextNode( parts[ 1 ] || '' ) );
+			detail( 'gallery-viewer-taken', taken );
+		}
+		if ( data.iw26Location ) {
+			detail( 'gallery-viewer-location', document.createTextNode( data.iw26Location ) );
+		}
+		if ( data.iw26Credit ) {
+			detail( 'gallery-viewer-credit', document.createTextNode( format( strings.credit || 'Credit: %s', data.iw26Credit ) ) );
+		}
+		if ( data.iw26Copyright ) {
+			detail( 'gallery-viewer-copyright', document.createTextNode( data.iw26Copyright ) );
+		}
+		if ( data.iw26Post ) {
+			var link = document.createElement( 'a' );
+			link.href = data.iw26Post;
+			link.textContent = data.iw26PostTitle || strings.post || 'From the post';
+			detail( 'gallery-viewer-post', link );
+		}
+		details.hidden = ! details.children.length;
+	}
 
 	var position = document.createElement( 'p' );
 	position.className = 'gallery-viewer-position';
@@ -71,8 +121,10 @@
 		image.width = parseInt( link.dataset.iw26Width, 10 ) || 0;
 		image.height = parseInt( link.dataset.iw26Height, 10 ) || 0;
 		image.alt = thumbnail ? thumbnail.alt : '';
-		caption.textContent = text ? text.textContent.trim() : '';
-		caption.hidden = ! caption.textContent;
+		captionText.textContent = text ? text.textContent.trim() : '';
+		captionText.hidden = ! captionText.textContent;
+		showDetails( link.dataset );
+		caption.hidden = captionText.hidden && details.hidden;
 		position.textContent = ( strings.position || '%1$s of %2$s' )
 			.replace( '%1$s', current + 1 )
 			.replace( '%2$s', items.length );

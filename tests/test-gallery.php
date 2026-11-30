@@ -95,4 +95,120 @@ class Test_IW26_Gallery extends WP_UnitTestCase {
 		$this->assertSame( '', iw26_gallery_enqueue( '' ) );
 		$this->assertSame( 'custom', iw26_gallery_enqueue( 'custom' ) );
 	}
+
+	/**
+	 * Uploads a photo attached to a post, with stored image metadata.
+	 *
+	 * @param int   $parent_id  Parent post ID.
+	 * @param array $image_meta Image metadata to store, such as created_timestamp, credit, copyright.
+	 * @return int Attachment ID.
+	 */
+	private function upload_photo( $parent_id, $image_meta = array() ) {
+		$id                 = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg', $parent_id );
+		$meta               = wp_get_attachment_metadata( $id );
+		$meta['image_meta'] = array_merge( (array) ( $meta['image_meta'] ?? array() ), $image_meta );
+		wp_update_attachment_metadata( $id, $meta );
+		return $id;
+	}
+
+	/**
+	 * The viewer gets the date taken, credit and copyright, and a link to the photo's post.
+	 */
+	public function test_photo_details() {
+		$post_id = self::factory()->post->create( array( 'post_title' => 'Trip to the coast' ) );
+		$photo   = $this->upload_photo(
+			$post_id,
+			array(
+				'created_timestamp' => '1591177200',
+				'credit'            => 'Jo Example',
+				'copyright'         => '© 2020 Jo Example',
+			)
+		);
+		if ( function_exists( 'sloc_get_attachment_datetime' ) ) {
+			$this->markTestSkipped( 'Simple Location reads the date from the file itself.' );
+		}
+		$details = iw26_get_photo_details( $photo );
+		$this->assertSame( 1591177200, strtotime( $details['taken'] ) );
+		$this->assertSame( wp_date( get_option( 'date_format' ), 1591177200 ), $details['taken-text'] );
+		$this->assertSame( 'Jo Example', $details['credit'] );
+		$this->assertSame( '© 2020 Jo Example', $details['copyright'] );
+		$this->assertSame( get_permalink( $post_id ), $details['post'] );
+		$this->assertSame( 'Trip to the coast', $details['post-title'] );
+
+		$link = wp_get_attachment_link( $photo );
+		$this->assertStringContainsString( 'data-iw26-credit="Jo Example"', $link );
+		$this->assertStringContainsString( 'data-iw26-post="' . esc_url( get_permalink( $post_id ) ) . '"', $link );
+	}
+
+	/**
+	 * Unknown details are left out.
+	 */
+	public function test_missing_details_left_out() {
+		$photo   = $this->upload_photo( 0 );
+		$details = iw26_get_photo_details( $photo );
+		foreach ( array( 'credit', 'copyright', 'post' ) as $key ) {
+			$this->assertArrayNotHasKey( $key, $details );
+		}
+		// Simple Location reads a date from the file's EXIF, which core doesn't store.
+		if ( ! function_exists( 'sloc_get_attachment_datetime' ) ) {
+			$this->assertArrayNotHasKey( 'taken', $details );
+		}
+	}
+
+	/**
+	 * No link to the post being viewed, nor to one visitors can't see.
+	 */
+	public function test_post_link_only_elsewhere() {
+		$post_id = self::factory()->post->create( array( 'post_title' => 'Here' ) );
+		$photo   = $this->upload_photo( $post_id );
+		$this->go_to( get_permalink( $post_id ) );
+		the_post();
+		$this->assertArrayNotHasKey( 'post', iw26_get_photo_details( $photo ) );
+
+		$draft = self::factory()->post->create( array( 'post_status' => 'draft' ) );
+		$this->assertArrayNotHasKey( 'post', iw26_get_photo_details( $this->upload_photo( $draft ) ) );
+	}
+
+	/**
+	 * An untitled post is named by its summary, without shortcodes.
+	 */
+	public function test_post_link_untitled() {
+		if ( function_exists( 'get_post_kind_slug' ) ) {
+			$this->markTestSkipped( 'Post Kinds decides which kinds show a title.' );
+		}
+		$post_id = self::factory()->post->create(
+			array(
+				'post_title'   => '',
+				'post_excerpt' => '',
+				'post_content' => '[gallery ids="1"] Sunset at the pier',
+			)
+		);
+		$this->assertSame( 'Sunset at the pier', iw26_get_photo_details( $this->upload_photo( $post_id ) )['post-title'] );
+	}
+
+	/**
+	 * The location follows the photo's visibility, inherited from its post.
+	 *
+	 * @group plugins
+	 */
+	public function test_location_follows_visibility() {
+		wp_set_current_user( 0 );
+		foreach ( array(
+			'public'  => true,
+			'private' => false,
+		) as $visibility => $shown ) {
+			$post_id = self::factory()->post->create();
+			set_post_geodata( $post_id, 'visibility', $visibility );
+			$photo = $this->upload_photo( $post_id );
+			set_post_geodata( $photo, 'latitude', 40.7128 );
+			set_post_geodata( $photo, 'longitude', -74.0060 );
+			set_post_geodata( $photo, 'address', 'New York, NY' );
+			$details = iw26_get_photo_details( $photo );
+			if ( $shown ) {
+				$this->assertStringContainsString( 'New York, NY', $details['location'] ?? '', $visibility );
+			} else {
+				$this->assertArrayNotHasKey( 'location', $details, $visibility );
+			}
+		}
+	}
 }
