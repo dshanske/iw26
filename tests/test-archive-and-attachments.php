@@ -132,4 +132,20 @@ class Test_IW26_Archive_And_Attachments extends WP_UnitTestCase {
 		$attachment_id = self::factory()->attachment->create_object( 'photo.jpg', 0, array( 'post_mime_type' => 'image/jpeg' ) );
 		$this->assertFalse( iw26_attachment_datetime( $attachment_id ) );
 	}
+
+	/**
+	 * Without Tempus Fugit, date archives have no date navigation.
+	 */
+	public function test_no_date_navigation_without_tempus_fugit() {
+		if ( function_exists( 'tempus_get_the_date_navigation' ) ) {
+			$this->markTestSkipped( 'Tempus Fugit is active.' );
+		}
+		self::factory()->post->create( array( 'post_date' => '2020-05-04 10:00:00' ) );
+		$this->go_to( get_year_link( 2020 ) );
+		$this->assertTrue( is_year() );
+		$this->assertSame( '', iw26_get_date_navigation() );
+		ob_start();
+		iw26_the_date_navigation();
+		$this->assertSame( '', ob_get_clean() );
+	}
 }

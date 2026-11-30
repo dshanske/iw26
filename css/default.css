@@ -1030,7 +1030,7 @@ a:active {
   display: none;
 }
 
-.post-navigation, .date-navigation {
+.post-navigation {
   border-top: 4px solid var(--main-text-color);
   border-bottom: 4px solid var(--main-text-color);
   clear: both;
@@ -1038,21 +1038,21 @@ a:active {
   margin: 0 7.6923% 3.5em;
 }
 
-.post-navigation a, .date-navigation a {
+.post-navigation a {
   color: var(--main-text-color);
   display: block;
   padding: 1.75em 0;
 }
 
-.post-navigation .svg-icon, .date-navigation .svg-icon {
+.post-navigation .svg-icon {
   display: inline-block;
 }
 
-.post-navigation span, .date-navigation span {
+.post-navigation span {
   display: block;
 }
 
-.post-navigation .meta-nav, .date-navigation .meta-nav {
+.post-navigation .meta-nav {
   color: var(--secondary-text-color);
   font-size: 13px;
   font-size: 0.8125rem;
@@ -1077,10 +1077,71 @@ a:active {
   color: var(--link-color);
 }
 
-.post-navigation div + div, .date-navigation div + div {
+.post-navigation div + div {
   border-top: 4px solid var(--main-text-color);
 }
 
+/*
+ * Date archives (Tempus Fugit): previous, up and next in one row, above and below the
+ * posts. On small screens up takes its own line above previous and next.
+ */
+.date-navigation {
+  border-bottom: 1px solid var(--border-color);
+  border-top: 1px solid var(--border-color);
+  clear: both;
+  font-family: var(--font-family-input);
+  font-size: 14px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  margin: 0 7.6923% 3.5em;
+  padding: 0.75em 0;
+}
+
+.date-navigation .nav-links {
+  align-items: baseline;
+  display: grid;
+  gap: 0.5em 1em;
+  grid-template-areas: "up up" "previous next";
+  grid-template-columns: 1fr 1fr;
+}
+
+.date-navigation .nav-previous {
+  grid-area: previous;
+}
+
+.date-navigation .nav-up {
+  grid-area: up;
+  text-align: center;
+}
+
+.date-navigation .nav-next {
+  grid-area: next;
+  text-align: right;
+}
+
+.date-navigation a {
+  box-shadow: none;
+  color: var(--main-text-color);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.date-navigation a:hover,
+.date-navigation a:focus {
+  color: var(--link-color);
+}
+
+.date-navigation .meta-nav {
+  color: var(--secondary-text-color);
+  font-weight: 400;
+}
+
+@media screen and (min-width: 44.375em) {
+  .date-navigation .nav-links {
+    grid-template-areas: "previous up next";
+    grid-template-columns: 1fr auto 1fr;
+  }
+}
 .pagination {
   border-top: 4px solid var(--main-text-color);
   font-family: Montserrat, "Helvetica Neue", sans-serif;
@@ -3392,6 +3453,7 @@ p > video {
   .comments-area,
   .image-navigation,
   .post-navigation,
+  .date-navigation,
   .page-header,
   .page-content,
   .content-bottom-widgets {
@@ -3772,6 +3834,7 @@ p > video {
   .comments-area,
   .image-navigation,
   .post-navigation,
+  .date-navigation,
   .pagination,
   .page-header,
   .page-content,

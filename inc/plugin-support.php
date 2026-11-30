@@ -396,6 +396,43 @@ function iw26_is_week_archive() {
 }
 
 /**
+ * Returns the date navigation for a date archive: previous, up and next (Tempus Fugit).
+ *
+ * Day, month, year, week and day-of-year archives link to the nearest earlier and later
+ * archive of the same type with posts, and up to the one containing them (a day to its
+ * month, a month to its year). The up link needs Tempus Fugit 1.4; older versions
+ * leave it out.
+ *
+ * @since 1.0.0
+ *
+ * @return string Navigation HTML, or an empty string.
+ */
+function iw26_get_date_navigation() {
+	if ( ! is_date() || ! function_exists( 'tempus_get_the_date_navigation' ) ) {
+		return '';
+	}
+	return (string) tempus_get_the_date_navigation(
+		array(
+			'up'        => true,
+			'prev_text' => '<span class="meta-nav" aria-hidden="true">&larr;</span>&nbsp;%title',
+			'up_text'   => '<span class="meta-nav" aria-hidden="true">&uarr;</span>&nbsp;%title',
+			'next_text' => '%title&nbsp;<span class="meta-nav" aria-hidden="true">&rarr;</span>',
+		)
+	);
+}
+
+/**
+ * Displays the date navigation for a date archive.
+ *
+ * @since 1.0.0
+ *
+ * @return void
+ */
+function iw26_the_date_navigation() {
+	echo iw26_get_date_navigation(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by Tempus Fugit.
+}
+
+/**
  * Returns the IDs of a post's photos (Post Kinds).
  *
  * @since 1.0.0

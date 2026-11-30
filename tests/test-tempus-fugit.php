@@ -82,6 +82,42 @@ class Test_IW26_Tempus_Fugit extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The navigation shows under the heading, before the posts, and again after them.
+	 */
+	public function test_navigation_above_and_below_posts() {
+		$this->go_to( get_day_link( 2020, 5, 4 ) );
+		$html  = $this->render_archive();
+		$nav   = iw26_get_date_navigation();
+		$first = strpos( $html, $nav );
+		$this->assertNotEmpty( $nav );
+		$this->assertSame( 2, substr_count( $html, $nav ) );
+		$this->assertGreaterThan( strpos( $html, '</header><!-- .page-header -->' ), $first );
+		$this->assertLessThan( strpos( $html, '<article' ), $first );
+		$this->assertGreaterThan( strrpos( $html, '</article>' ), strrpos( $html, $nav ) );
+	}
+
+	/**
+	 * Previous, up and next, with arrows hidden from screen readers.
+	 */
+	public function test_navigation_links() {
+		if ( ! function_exists( 'tempus_get_parent_date_link' ) ) {
+			$this->markTestSkipped( 'This Tempus Fugit has no up links (dshanske/tempus-fugit#42).' );
+		}
+		$this->go_to( get_day_link( 2020, 5, 4 ) );
+		$nav = iw26_get_date_navigation();
+		$this->assertStringContainsString( '<div class="nav-previous"><a href="' . esc_url( get_day_link( 2020, 5, 3 ) ) . '" rel="prev"><span class="meta-nav" aria-hidden="true">&larr;</span>&nbsp;', $nav );
+		$this->assertStringContainsString( '<div class="nav-up"><a href="' . esc_url( get_month_link( 2020, 5 ) ) . '" rel="up"><span class="meta-nav" aria-hidden="true">&uarr;</span>&nbsp;May 2020</a></div>', $nav );
+		$this->assertStringContainsString( '&nbsp;<span class="meta-nav" aria-hidden="true">&rarr;</span></a></div>', $nav );
+
+		$this->go_to( get_month_link( 2020, 5 ) );
+		$this->assertStringContainsString( 'href="' . esc_url( get_year_link( 2020 ) ) . '" rel="up"', iw26_get_date_navigation() );
+
+		$this->go_to( get_year_link( 2020 ) );
+		$this->assertStringNotContainsString( 'rel="up"', iw26_get_date_navigation() );
+		$this->assertStringContainsString( 'rel="prev"', iw26_get_date_navigation() );
+	}
+
+	/**
 	 * Day and month archives aren't week archives.
 	 */
 	public function test_is_week_archive_false() {
@@ -96,6 +132,7 @@ class Test_IW26_Tempus_Fugit extends WP_UnitTestCase {
 	 */
 	public function test_no_navigation_outside_date_archives() {
 		$this->go_to( get_category_link( 1 ) );
+		$this->assertSame( '', iw26_get_date_navigation() );
 		$this->assertStringNotContainsString( 'date-navigation', $this->render_archive() );
 	}
 

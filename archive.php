@@ -35,6 +35,8 @@ get_header(); ?>
 			</header><!-- .page-header -->
 
 			<?php
+			iw26_the_date_navigation();
+
 			// Start the Loop.
 			while ( have_posts() ) :
 				the_post();
@@ -48,9 +50,7 @@ get_header(); ?>
 				// End the loop.
 			endwhile;
 
-			if ( is_date() && function_exists( 'tempus_get_the_date_navigation' ) ) {
-				echo tempus_get_the_date_navigation(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by Tempus Fugit.
-			}
+			iw26_the_date_navigation();
 
 			// Previous/next page navigation.
 			the_posts_pagination(
