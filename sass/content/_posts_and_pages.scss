@@ -369,12 +369,12 @@ body:not(.search-results) .entry-summary > :last-child,
 	display: none;
 }
 
+/* The author shows only on sites with several; the byline stays in the markup as the p-author h-card. */
 .sticky .posted-on,
 .byline {
 	display: none;
 }
 
-.single .byline,
 .group-blog .byline {
 	display: inline;
 }

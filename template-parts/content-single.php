@@ -27,10 +27,6 @@
 	} else {
 		the_content();
 	}
-	// The IndieWeb plugin's h-card widget shows the author instead, when it is in use.
-	if ( ! is_active_widget( false, false, 'hcard_widget', true ) ) {
-		iw26_the_author_hcard( get_the_author_meta( 'ID' ), array( 'me' => false ) );
-	}
 	?>
 	</div><!-- .content -->
 

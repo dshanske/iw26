@@ -2319,12 +2319,12 @@ body:not(.search-results) .entry-summary > :last-child,
   display: none;
 }
 
+/* The author shows only on sites with several; the byline stays in the markup as the p-author h-card. */
 .sticky .posted-on,
 .byline {
   display: none;
 }
 
-.single .byline,
 .group-blog .byline {
   display: inline;
 }
@@ -4223,7 +4223,6 @@ p > video {
   body:not(.search-results) article:not(.type-page) .entry-footer > span:not(:last-child)::after {
     display: none;
   }
-  .single .byline,
   .full-size-link,
   body:not(.search-results).group-blog .byline,
   body:not(.search-results) .entry-kind,

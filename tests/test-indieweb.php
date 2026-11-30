@@ -130,18 +130,49 @@ class Test_IW26_IndieWeb extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Single posts show their author's h-card after the content.
+	 * Single posts have no author card after the content; the byline in the post details
+	 * carries the author's h-card.
 	 */
-	public function test_single_post_shows_author_hcard() {
+	public function test_single_post_has_no_author_card() {
 		$user_id = self::factory()->user->create( array( 'display_name' => 'Jo Example' ) );
-		$post_id = self::factory()->post->create( array( 'post_author' => $user_id ) );
+		$post_id = self::factory()->post->create(
+			array(
+				'post_author'  => $user_id,
+				'post_content' => 'Post text.',
+			)
+		);
 		$this->go_to( get_permalink( $post_id ) );
 		the_post();
 		ob_start();
 		get_template_part( 'template-parts/content', 'single' );
-		$html = ob_get_clean();
-		$this->assertMatchesRegularExpression( '/h-card[^>]*>/', $html );
-		$this->assertStringContainsString( 'Jo Example', $html );
+		$html    = ob_get_clean();
+		$content = substr( $html, strpos( $html, '<div class="content">' ), strpos( $html, '<!-- .content -->' ) - strpos( $html, '<div class="content">' ) );
+		$this->assertStringNotContainsString( 'h-card', $content );
+		$this->assertStringNotContainsString( 'author-info', $html );
+		$this->assertMatchesRegularExpression( '/class="byline"><span class="screen-reader-text">[^<]*<\/span><span class="author p-author vcard h-card">/', $html );
+		$this->assertSame( 1, substr_count( $html, 'Jo Example' ) );
+	}
+
+	/**
+	 * Only sites with several authors get group-blog, which shows each post's author.
+	 */
+	public function test_group_blog_only_with_several_authors() {
+		$first = self::factory()->user->create();
+		self::factory()->post->create( array( 'post_author' => $first ) );
+		$this->go_to( home_url( '/' ) );
+		$this->assertNotContains( 'group-blog', iw26_body_classes( array() ), 'One author.' );
+
+		// Micropub posts without an author don't make a second author.
+		self::factory()->post->create( array( 'post_author' => 0 ) );
+		$this->assertNotContains( 'group-blog', iw26_body_classes( array() ), 'A post without an author.' );
+
+		self::factory()->post->create( array( 'post_author' => self::factory()->user->create() ) );
+		$this->assertContains( 'group-blog', iw26_body_classes( array() ), 'Two authors.' );
+
+		// The IndieWeb plugin's single-author mode.
+		update_option( 'iw_single_author', 1 );
+		update_option( 'iw_default_author', $first );
+		$this->assertNotContains( 'group-blog', iw26_body_classes( array() ), 'Single-author mode.' );
 	}
 
 	/**
