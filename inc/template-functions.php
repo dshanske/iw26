@@ -401,6 +401,33 @@ function iw26_is_404_date() {
 }
 
 /**
+ * Returns plain text summarising a post: its excerpt, or else its content, trimmed.
+ *
+ * Shortcodes, such as [gallery], and block comments are removed before tags are
+ * stripped, so they only ever appear on the post itself, rendered. Returns an empty
+ * string when nothing is left, as for a post that is only a gallery.
+ *
+ * @since 1.0.0
+ *
+ * @param int|WP_Post|null $post  Optional. Post ID or object. Defaults to the current post.
+ * @param int              $words Optional. Most words. Default 12.
+ * @return string Plain text.
+ */
+function iw26_get_summary_text( $post = null, $words = 12 ) {
+	$post = get_post( $post );
+	if ( ! $post ) {
+		return '';
+	}
+	$text = has_excerpt( $post ) ? $post->post_excerpt : $post->post_content;
+	$text = strip_shortcodes( $text );
+	if ( function_exists( 'excerpt_remove_blocks' ) ) {
+		$text = excerpt_remove_blocks( $text );
+	}
+	$text = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( $text ) ) );
+	return '' === $text ? '' : wp_trim_words( $text, $words );
+}
+
+/**
  * Whether a post has content.
  *
  * @param int|WP_Post $post Optional. Post ID or object. Defaults to the current post.
@@ -560,11 +587,8 @@ function iw26_adjacent_post_link( $output, $format, $link, $post, $adjacent ) {
 	$previous = ( 'previous' === $adjacent );
 
 	if ( empty( $post->post_title ) ) {
-		if ( ! empty( $post->post_excerpt ) ) {
-			$title = mb_strimwidth( wp_strip_all_tags( $post->post_excerpt ), 0, 40, '...' );
-		} elseif ( ! empty( $post->post_content ) ) {
-			$title = mb_strimwidth( wp_strip_all_tags( $post->post_content ), 0, 40, '...' );
-		} else {
+		$title = mb_strimwidth( iw26_get_summary_text( $post, 20 ), 0, 40, '...' );
+		if ( '' === $title ) {
 			$title = get_the_date( 'Y ' . get_option( 'time_format' ), $post );
 		}
 

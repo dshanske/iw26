@@ -197,7 +197,7 @@ function iw26_venue_visits( $limit = 20 ) {
 		if ( iw26_post_has_title( $post ) ) {
 			$text = sprintf( '<span class="p-name">%s</span>', esc_html( get_the_title( $post ) ) );
 		} else {
-			$summary = has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_trim_words( wp_strip_all_tags( $post->post_content ), 15 );
+			$summary = iw26_get_summary_text( $post, 15 );
 			$text    = $summary ? sprintf( '<span class="p-summary">%s</span>', esc_html( $summary ) ) : '';
 		}
 		printf(
@@ -597,14 +597,12 @@ function iw26_page_children() {
  * @return string Link HTML.
  */
 function iw26_post_link( $post = null ) {
-	$post = get_post( $post );
-	if ( ! empty( $post->post_title ) ) {
-		$title = $post->post_title;
-	} elseif ( ! empty( $post->post_excerpt ) ) {
-		$title = $post->post_excerpt;
-	} elseif ( ! empty( $post->post_content ) ) {
-		$title = mb_strimwidth( wp_strip_all_tags( $post->post_content ), 0, 40, '...' );
-	} else {
+	$post  = get_post( $post );
+	$title = $post->post_title;
+	if ( empty( $title ) ) {
+		$title = mb_strimwidth( iw26_get_summary_text( $post, 20 ), 0, 40, '...' );
+	}
+	if ( '' === $title ) {
 		$title = get_the_date( 'Y ' . get_option( 'time_format' ), $post );
 	}
 

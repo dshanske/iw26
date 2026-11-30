@@ -16,13 +16,9 @@
 	if ( function_exists( 'kind_get_the_link' ) ) {
 		echo kind_get_the_link( null, array( 'u-url', 'p-summary' ), 'dt-published' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by Post Kinds.
 	} else {
-		$iw26_post = get_post();
-		if ( iw26_post_has_title() ) {
-			$iw26_text = get_the_title();
-		} elseif ( has_excerpt() ) {
-			$iw26_text = get_the_excerpt();
-		} else {
-			$iw26_text = mb_strimwidth( wp_strip_all_tags( $iw26_post->post_content ), 0, 60, '…' );
+		$iw26_text = iw26_post_has_title() ? get_the_title() : iw26_get_summary_text( null, 10 );
+		if ( '' === $iw26_text ) {
+			$iw26_text = get_the_date();
 		}
 		printf(
 			'<a class="u-url%1$s" href="%2$s">%3$s</a> - <time class="dt-published" datetime="%4$s">%5$s</time>',
