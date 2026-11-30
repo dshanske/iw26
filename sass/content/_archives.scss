@@ -148,6 +148,14 @@ p.location-country > a {
 	text-decoration: none;
 }
 
+/* Flag emoji, a little larger than the name. */
+.location-flag {
+	font-size: 1.25em;
+	line-height: 1;
+	margin-right: 0.125em;
+	vertical-align: -0.0625em;
+}
+
 .location-count {
 	color: var(--secondary-text-color);
 	font-size: 13px;

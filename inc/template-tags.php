@@ -731,6 +731,8 @@ function iw26_the_post_navigation() {
 /**
  * Returns a location's name and number of public posts, for the location index.
  *
+ * Countries get their flag before the name, hidden from screen readers, which read the name.
+ *
  * @since 1.0.0
  *
  * @param WP_Term $term  Location term.
@@ -738,7 +740,11 @@ function iw26_the_post_navigation() {
  * @return string HTML.
  */
 function iw26_location_index_label( $term, $count ) {
-	return sprintf(
+	$flag = 0 === (int) $term->parent ? iw26_get_country_flag( $term ) : '';
+	if ( '' !== $flag ) {
+		$flag = '<span class="location-flag" aria-hidden="true">' . esc_html( $flag ) . '</span> ';
+	}
+	return $flag . sprintf(
 		'%1$s <span class="location-count"><span aria-hidden="true">%2$s</span><span class="screen-reader-text">%3$s</span></span>',
 		esc_html( $term->name ),
 		esc_html( number_format_i18n( $count ) ),

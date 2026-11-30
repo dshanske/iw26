@@ -32,6 +32,7 @@ class Test_IW26_Simple_Location extends WP_UnitTestCase {
 		$this->assertSame( '', iw26_get_archive_map_url() );
 		$this->assertFalse( iw26_archive_has_public_location() );
 		$this->assertSame( array(), iw26_get_location_index() );
+		$this->assertSame( '', iw26_get_country_flag( get_term( 1 ) ) );
 		$this->assertSame( '', iw26_get_archive_map_link() );
 		ob_start();
 		iw26_venue_summary();
@@ -335,10 +336,10 @@ class Test_IW26_Simple_Location extends WP_UnitTestCase {
 		ob_start();
 		iw26_the_location_index();
 		$html = ob_get_clean();
-		$this->assertStringContainsString( '<details class="location-country"><summary>United States <span class="location-count"><span aria-hidden="true">1</span><span class="screen-reader-text">1 post</span></span></summary>', $html );
+		$this->assertStringContainsString( '<details class="location-country"><summary><span class="location-flag" aria-hidden="true">' . iw26_get_country_flag( get_term( $us ) ) . '</span> United States <span class="location-count"><span aria-hidden="true">1</span><span class="screen-reader-text">1 post</span></span></summary>', $html );
 		$this->assertStringContainsString( '<a href="' . esc_url( get_term_link( $us ) ) . '">All of United States</a>', $html );
-		$this->assertStringContainsString( '<li><a href="' . esc_url( get_term_link( $florida ) ) . '">Florida ', $html );
-		$this->assertStringContainsString( '<p class="location-country"><a href="' . esc_url( get_term_link( $monaco ) ) . '">Monaco ', $html );
+		$this->assertStringContainsString( '<li><a href="' . esc_url( get_term_link( $florida ) ) . '">Florida ', $html, 'Regions have no flag.' );
+		$this->assertStringContainsString( '<p class="location-country"><a href="' . esc_url( get_term_link( $monaco ) ) . '"><span class="location-flag" aria-hidden="true">', $html );
 		$this->assertStringNotContainsString( '<details class="location-country"><summary>Monaco', $html );
 	}
 
@@ -352,5 +353,19 @@ class Test_IW26_Simple_Location extends WP_UnitTestCase {
 		ob_start();
 		iw26_the_location_index();
 		$this->assertSame( '', ob_get_clean() );
+	}
+
+	/**
+	 * Country flags come from the stored country code, or else the country's name.
+	 *
+	 * @group plugins
+	 */
+	public function test_country_flag() {
+		$stored = get_term( $this->location( 'Estados Unidos' ) );
+		update_term_meta( $stored->term_id, 'country', 'us' );
+		$this->assertSame( "\u{1F1FA}\u{1F1F8}", iw26_get_country_flag( $stored ), 'From the stored code.' );
+		$this->assertSame( "\u{1F1E8}\u{1F1E6}", iw26_get_country_flag( get_term( $this->location( 'Canada' ) ) ), 'From the name.' );
+		$this->assertSame( '', iw26_get_country_flag( get_term( $this->location( 'Nowhere Land' ) ) ) );
+		$this->assertSame( '', iw26_get_country_flag( null ) );
 	}
 }

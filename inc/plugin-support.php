@@ -959,6 +959,29 @@ function iw26_count_public_location_posts( $term_id ) {
 }
 
 /**
+ * Returns a country location's flag emoji, from Simple Location's country data.
+ *
+ * Uses the country code Simple Location stores on country terms, or else looks the code
+ * up from the term's name.
+ *
+ * @since 1.0.0
+ *
+ * @param WP_Term $term Country location term.
+ * @return string Flag emoji, or an empty string when the country isn't known.
+ */
+function iw26_get_country_flag( $term ) {
+	if ( ! $term instanceof WP_Term || ! is_callable( array( 'Geo_Provider', 'country_flag' ) ) ) {
+		return '';
+	}
+	$code = (string) get_term_meta( $term->term_id, 'country', true );
+	if ( '' === $code && is_callable( array( 'Geo_Provider', 'country_code' ) ) ) {
+		$code = (string) Geo_Provider::country_code( $term->name );
+	}
+	$flag = '' === $code ? false : Geo_Provider::country_flag( strtoupper( $code ) );
+	return is_string( $flag ) ? $flag : '';
+}
+
+/**
  * Returns the countries and regions that have posts with public locations, for the
  * location index (page-location.php).
  *
