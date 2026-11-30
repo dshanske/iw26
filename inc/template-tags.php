@@ -102,11 +102,12 @@ function iw26_venue_summary() {
 		$parts[] = '<span class="venue-type">' . $types . '</span>';
 	}
 	$visits = iw26_get_venue_visits( $venue_id );
-	if ( $visits['visits'] ) {
+	$count  = (int) $visits['visits'];
+	if ( $count ) {
 		$visited = sprintf(
 			/* translators: %s: Number of visits. */
-			esc_html( _n( 'Visited %s time', 'Visited %s times', $visits['visits'], 'iw26' ) ),
-			esc_html( number_format_i18n( $visits['visits'] ) )
+			esc_html( _n( 'Visited %s time', 'Visited %s times', $count, 'iw26' ) ),
+			esc_html( number_format_i18n( $count ) )
 		);
 		$last = $visits['last-visit'] ? iw26_get_relative_time( $visits['last-visit'], 'venue-last-visit' ) : '';
 		if ( $last ) {
