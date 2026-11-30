@@ -26,15 +26,10 @@ get_header(); ?>
 			<?php
 					iw26_the_archive_thumbnail();
 					the_archive_title( '<h1 class="page-title p-name">', '</h1>' );
+					iw26_the_archive_map_link();
 					the_archive_description( '<div class="taxonomy-description p-summary">', '</div>' );
 					iw26_the_archive_feed_url();
 
-			?>
-			<?php
-			$iw26_map_url = iw26_get_archive_map_url();
-			if ( $iw26_map_url ) {
-				printf( '<a class="archive-map-link" href="%1$s">%2$s</a>', esc_url( $iw26_map_url ), esc_html__( 'Map', 'iw26' ) );
-			}
 			?>
 
 			</header><!-- .page-header -->

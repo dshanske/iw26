@@ -61,6 +61,7 @@
 				<element value="iw26_get_icon"/>
 				<element value="iw26_get_author_hcard"/>
 				<element value="iw26_get_archive_thumbnail"/>
+				<element value="iw26_get_archive_map_link"/>
 				<element value="iw26_get_post_location"/>
 				<element value="iw26_get_venue_links"/>
 				<element value="iw26_get_venue_types"/>

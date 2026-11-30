@@ -30,6 +30,8 @@ class Test_IW26_Simple_Location extends WP_UnitTestCase {
 		$this->assertSame( '', iw26_get_venue_types( $post_id ) );
 		$this->go_to( get_category_link( 1 ) );
 		$this->assertSame( '', iw26_get_archive_map_url() );
+		$this->assertFalse( iw26_archive_has_public_location() );
+		$this->assertSame( '', iw26_get_archive_map_link() );
 		ob_start();
 		iw26_venue_summary();
 		iw26_venue_location();
@@ -147,5 +149,93 @@ class Test_IW26_Simple_Location extends WP_UnitTestCase {
 		$this->go_to( get_term_link( $term['term_id'], 'location' ) );
 		$this->assertStringStartsWith( home_url( '/map/' ), iw26_get_archive_map_url() );
 		$this->assertStringContainsString( 'brooklyn', iw26_get_archive_map_url() );
+	}
+
+	/**
+	 * Creates a post in a new category, with a location of the given visibility.
+	 *
+	 * @param string $visibility Location visibility: public, protected or private; empty for no location.
+	 * @return int Category ID.
+	 */
+	private function create_located_category( $visibility ) {
+		$post_id = self::factory()->post->create();
+		$cat_id  = self::factory()->category->create();
+		wp_set_post_categories( $post_id, array( $cat_id ) );
+		if ( $visibility ) {
+			set_post_geodata( $post_id, 'latitude', 40.7128 );
+			set_post_geodata( $post_id, 'longitude', -74.0060 );
+			set_post_geodata( $post_id, 'visibility', $visibility );
+		}
+		return $cat_id;
+	}
+
+	/**
+	 * Uses one of Simple Location's map providers.
+	 *
+	 * @return void
+	 */
+	private function use_map_provider() {
+		update_option( 'sloc_map_provider', array_keys( Loc_Config::map_providers() )[0] );
+	}
+
+	/**
+	 * The archive links to its map when a post on the page has a public location.
+	 *
+	 * @group plugins
+	 */
+	public function test_archive_map_link() {
+		$this->use_map_provider();
+		$this->go_to( get_category_link( $this->create_located_category( 'public' ) ) );
+		$this->assertTrue( iw26_archive_has_public_location() );
+		$link = iw26_get_archive_map_link();
+		$this->assertStringContainsString( 'class="archive-map-link"', $link );
+		$this->assertStringContainsString( 'href="' . esc_url( iw26_get_archive_map_url() ) . '"', $link );
+		$this->assertStringContainsString( 'icon-location', $link );
+		$this->assertStringContainsString( 'View map', $link );
+
+		ob_start();
+		iw26_the_archive_map_link();
+		$this->assertSame( $link, ob_get_clean() );
+	}
+
+	/**
+	 * No map link when nothing on the page would be on the map.
+	 *
+	 * @group plugins
+	 */
+	public function test_archive_map_link_needs_public_location() {
+		$this->use_map_provider();
+		foreach ( array( '', 'private', 'protected' ) as $visibility ) {
+			$this->go_to( get_category_link( $this->create_located_category( $visibility ) ) );
+			$this->assertFalse( iw26_archive_has_public_location(), $visibility );
+			$this->assertSame( '', iw26_get_archive_map_link(), $visibility );
+		}
+	}
+
+	/**
+	 * No map link without a map provider: the map endpoint then shows the plain archive.
+	 *
+	 * @group plugins
+	 */
+	public function test_archive_map_link_needs_provider() {
+		update_option( 'sloc_map_provider', 'none' );
+		$this->go_to( get_category_link( $this->create_located_category( 'public' ) ) );
+		$this->assertTrue( iw26_archive_has_public_location() );
+		$this->assertSame( '', iw26_get_archive_map_link() );
+	}
+
+	/**
+	 * Single posts have no archive map link, even with a public location.
+	 *
+	 * @group plugins
+	 */
+	public function test_archive_map_link_not_on_single() {
+		$this->use_map_provider();
+		$post_id = self::factory()->post->create();
+		set_post_geodata( $post_id, 'latitude', 40.7128 );
+		set_post_geodata( $post_id, 'longitude', -74.0060 );
+		set_post_geodata( $post_id, 'visibility', 'public' );
+		$this->go_to( get_permalink( $post_id ) );
+		$this->assertSame( '', iw26_get_archive_map_link() );
 	}
 }
