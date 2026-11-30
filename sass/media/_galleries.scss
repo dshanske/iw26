@@ -110,6 +110,58 @@
 	text-align: center;
 }
 
+.gallery-viewer-caption {
+	margin: 0 0 0.5em;
+}
+
+.gallery-viewer-details {
+	color: rgba(255, 255, 255, 0.8);
+	font-size: 13px;
+	font-size: 0.8125rem;
+	list-style: none;
+	margin: 0;
+}
+
+.gallery-viewer-details li {
+	margin: 0 0 0.25em;
+}
+
+.gallery-viewer-details a {
+	color: #fff;
+	text-decoration: underline;
+}
+
+.gallery-viewer-details a:hover,
+.gallery-viewer-details a:focus {
+	text-decoration: none;
+}
+
+.gallery-viewer-caption[hidden],
+.gallery-viewer-details[hidden],
+.gallery-viewer figcaption[hidden] {
+	display: none;
+}
+
+/* Wide screens: the details sit beside the image. */
+@media screen and (min-width: 56.875em) {
+
+	.gallery-viewer figure {
+		flex-direction: row;
+		gap: 2em;
+	}
+
+	.gallery-viewer img {
+		max-height: 100%;
+		max-width: calc(100% - 20em);
+	}
+
+	.gallery-viewer figcaption {
+		flex: 0 0 18em;
+		margin-top: 0;
+		text-align: left;
+	}
+}
+
 .gallery-viewer-position {
 	font-family: var(--font-family-input);
 	font-size: 13px;

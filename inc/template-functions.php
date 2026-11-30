@@ -750,7 +750,57 @@ function iw26_gallery_link_data( $html, $post_id ) {
 		(int) $large[1],
 		(int) $large[2]
 	);
+	foreach ( iw26_get_photo_details( $post_id ) as $key => $value ) {
+		$data .= sprintf( 'data-iw26-%1$s="%2$s" ', $key, 'post' === $key ? esc_url( $value ) : esc_attr( $value ) );
+	}
 	return preg_replace( '/^(\s*)<a /', '$1' . $data, $html, 1 );
+}
+
+/**
+ * Returns the details the gallery viewer shows about a photo, as plain text.
+ *
+ * @since 1.0.0
+ *
+ * @param int $attachment_id Attachment ID.
+ * @return string[] Any of 'taken' (ISO 8601) and 'taken-text', 'location', 'credit',
+ *                  'copyright', and 'post' and 'post-title' for the post it belongs to,
+ *                  unless that is the post being shown. Empty details are left out.
+ */
+function iw26_get_photo_details( $attachment_id ) {
+	$details = array();
+
+	$taken = iw26_attachment_datetime( $attachment_id );
+	if ( $taken instanceof DateTimeInterface ) {
+		$details['taken']      = $taken->format( DATE_W3C );
+		$details['taken-text'] = wp_date( get_option( 'date_format' ), $taken->getTimestamp(), $taken->getTimezone() );
+	}
+
+	// Simple Location applies the photo's visibility, inherited from its post.
+	if ( function_exists( 'get_post_location' ) ) {
+		$location            = get_post_location(
+			$attachment_id,
+			array(
+				'weather'  => false,
+				'altitude' => false,
+				'icon'     => false,
+				'link'     => false,
+				'markup'   => false,
+			)
+		);
+		$details['location'] = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( (string) $location ) ) );
+	}
+
+	$meta                 = wp_get_attachment_metadata( $attachment_id );
+	$details['credit']    = trim( (string) ( $meta['image_meta']['credit'] ?? '' ) );
+	$details['copyright'] = trim( (string) ( $meta['image_meta']['copyright'] ?? '' ) );
+
+	$parent = get_post( wp_get_post_parent_id( $attachment_id ) );
+	if ( $parent && 'publish' === $parent->post_status && '' === $parent->post_password && get_the_ID() !== $parent->ID ) {
+		$details['post']       = get_permalink( $parent );
+		$details['post-title'] = iw26_post_has_title( $parent ) ? get_the_title( $parent ) : iw26_get_summary_text( $parent, 8 );
+	}
+
+	return array_filter( $details, 'strlen' );
 }
 add_filter( 'wp_get_attachment_link', 'iw26_gallery_link_data', 10, 2 );
 

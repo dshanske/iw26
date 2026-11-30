@@ -250,6 +250,11 @@ function iw26_scripts() {
 			'next'     => __( 'Next image', 'iw26' ),
 			/* translators: 1: Number of the image shown. 2: Number of images in the gallery. */
 			'position' => __( '%1$s of %2$s', 'iw26' ),
+			/* translators: %s: Date the photo was taken. */
+			'taken'    => __( 'Taken %s', 'iw26' ),
+			/* translators: %s: Who took or supplied the photo. */
+			'credit'   => __( 'Credit: %s', 'iw26' ),
+			'post'     => __( 'From the post', 'iw26' ),
 		)
 	);
 
