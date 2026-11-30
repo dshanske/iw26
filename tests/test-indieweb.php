@@ -118,6 +118,60 @@ class Test_IW26_IndieWeb extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A post's own author, when it is a real user.
+	 */
+	public function test_post_author_id() {
+		$user_id = self::factory()->user->create();
+		$post_id = self::factory()->post->create( array( 'post_author' => $user_id ) );
+		$this->assertSame( $user_id, iw26_get_post_author_id( $post_id ) );
+		$this->go_to( get_permalink( $post_id ) );
+		the_post();
+		$this->assertSame( $user_id, iw26_get_post_author_id() );
+		$this->assertSame( 0, iw26_get_post_author_id( PHP_INT_MAX ) );
+	}
+
+	/**
+	 * Posts without an author belong to the site's single author.
+	 */
+	public function test_post_author_id_falls_back_to_single_author() {
+		$user_id  = self::factory()->user->create( array( 'display_name' => 'Jo Example' ) );
+		$orphan   = self::factory()->post->create( array( 'post_author' => 0 ) );
+		$missing  = self::factory()->post->create( array( 'post_author' => PHP_INT_MAX ) );
+		$authored = self::factory()->post->create( array( 'post_author' => $user_id ) );
+		$this->assertSame( $user_id, iw26_get_post_author_id( $orphan ) );
+		$this->assertSame( $user_id, iw26_get_post_author_id( $missing ), 'An author who no longer exists.' );
+
+		$this->go_to( get_permalink( $orphan ) );
+		the_post();
+		ob_start();
+		iw26_entry_meta();
+		$meta = ob_get_clean();
+		$this->assertStringContainsString( '<span class="author p-author vcard h-card">', $meta );
+		$this->assertStringContainsString( 'href="' . esc_url( get_author_posts_url( $user_id ) ) . '">Jo Example</a>', $meta );
+	}
+
+	/**
+	 * The IndieWeb plugin's single-author mode names its default author.
+	 */
+	public function test_post_author_id_single_author_mode() {
+		$default = self::factory()->user->create();
+		self::factory()->post->create( array( 'post_author' => self::factory()->user->create() ) );
+		self::factory()->post->create( array( 'post_author' => self::factory()->user->create() ) );
+		update_option( 'iw_single_author', 1 );
+		update_option( 'iw_default_author', $default );
+		$this->assertSame( $default, iw26_get_post_author_id( self::factory()->post->create( array( 'post_author' => 0 ) ) ) );
+	}
+
+	/**
+	 * With several authors, a post without one stays without one.
+	 */
+	public function test_post_author_id_unknown_with_several_authors() {
+		self::factory()->post->create( array( 'post_author' => self::factory()->user->create() ) );
+		self::factory()->post->create( array( 'post_author' => self::factory()->user->create() ) );
+		$this->assertSame( 0, iw26_get_post_author_id( self::factory()->post->create( array( 'post_author' => 0 ) ) ) );
+	}
+
+	/**
 	 * Posts without an author have no byline, rather than an empty h-card.
 	 */
 	public function test_entry_meta_no_byline_without_author() {
