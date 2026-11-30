@@ -31,8 +31,17 @@
 	}
 }
 
-/* Items in a row grow in proportion to their ratio, so every photo keeps its shape. */
+/*
+ * Items in a row grow in proportion to their ratio, so every photo keeps its shape.
+ *
+ * content-visibility lets the browser skip layout and paint for tiles off screen, which
+ * keeps a long page of hundreds of photos light without paging it. Until a tile is
+ * first shown, its size is reserved from its ratio and the row height; "auto" then
+ * remembers its real size, so the scrollbar stays steady.
+ */
 .photogrid > li {
+	contain-intrinsic-size: auto calc(var(--ratio, 1) * var(--row-height)) auto var(--row-height);
+	content-visibility: auto;
 	flex: calc(var(--ratio, 1) * 1000) 1 calc(var(--ratio, 1) * var(--row-height));
 	min-width: 0;
 }
@@ -115,6 +124,11 @@
 
 /* Touch screens can't hover: show the caption below the photo. */
 @media (hover: none) {
+
+	/* Reserve room for the caption too. */
+	.photogrid > li {
+		contain-intrinsic-size: auto calc(var(--ratio, 1) * var(--row-height)) auto calc(var(--row-height) + 3.5em);
+	}
 
 	.photogrid figcaption {
 		background: none;
